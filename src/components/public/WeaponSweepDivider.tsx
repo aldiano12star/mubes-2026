@@ -1,76 +1,22 @@
 "use client";
 
-import React, { useRef, useState } from "react";
-import Image from "next/image";
-import gsap from "gsap";
-import { ScrollTrigger } from "gsap/ScrollTrigger";
-import { useGSAP } from "@gsap/react";
+import React from "react";
+import { EVENT_DEFAULTS } from "@/lib/constants";
 
-export function WeaponSweepDivider() {
-  const containerRef = useRef<HTMLDivElement>(null);
-  const vandalRef = useRef<HTMLDivElement>(null);
-  const meleeRef = useRef<HTMLDivElement>(null);
-  const [vandalError, setVandalError] = useState(false);
-  const [meleeError, setMeleeError] = useState(false);
+interface WeaponSweepDividerProps {
+  eventDateDisplay?: string;
+}
 
-  useGSAP(
-    () => {
-      gsap.registerPlugin(ScrollTrigger);
-
-      const prefersReduced = window.matchMedia(
-        "(prefers-reduced-motion: reduce)"
-      ).matches;
-      if (prefersReduced) return;
-
-      if (vandalRef.current && containerRef.current) {
-        gsap.fromTo(
-          vandalRef.current,
-          { xPercent: 25, rotate: -4 },
-          {
-            xPercent: -25,
-            rotate: 2,
-            ease: "none",
-            scrollTrigger: {
-              trigger: containerRef.current,
-              start: "top bottom",
-              end: "bottom top",
-              scrub: 1,
-            },
-          }
-        );
-      }
-
-      if (meleeRef.current && containerRef.current) {
-        gsap.fromTo(
-          meleeRef.current,
-          { xPercent: -20, rotate: 10 },
-          {
-            xPercent: 20,
-            rotate: -8,
-            ease: "none",
-            scrollTrigger: {
-              trigger: containerRef.current,
-              start: "top bottom",
-              end: "bottom top",
-              scrub: 1.2,
-            },
-          }
-        );
-      }
-    },
-    { scope: containerRef }
-  );
-
-  const marqueeText =
-    "MUBES SABA EXPLOIT 2026 • 28 DESEMBER 2026 • RUANG YUDISTIRA SMAN 1 BANTUL • PROTOCOL VALORANT • LOCK IN YOUR AGENT • ";
+export function WeaponSweepDivider({
+  eventDateDisplay = EVENT_DEFAULTS.eventDateDisplay,
+}: WeaponSweepDividerProps) {
+  const formattedDate = eventDateDisplay.toUpperCase();
+  const marqueeText = `MUBES SABA EXPLOIT 2026 • ${formattedDate} • RUANG YUDISTIRA SMAN 1 BANTUL • PROTOCOL VALORANT • LOCK IN YOUR AGENT • `;
 
   return (
-    <div
-      ref={containerRef}
-      className="relative w-full overflow-hidden bg-[#0F1923] py-8 sm:py-12 select-none"
-    >
+    <div className="relative w-full overflow-hidden bg-[#0F1923] pt-5 pb-4 sm:pt-7 sm:pb-5 select-none">
       {/* ── HIGH-CONTRAST KINETIC RED MARQUEE ── */}
-      <div className="relative w-full bg-[#FF4655] py-2.5 sm:py-3.5 transform -rotate-1.5 scale-105 border-y-2 border-white/20 shadow-lg overflow-hidden">
+      <div className="relative w-full bg-[#FF4655] py-2.5 sm:py-3 transform -rotate-1.5 scale-105 border-y-2 border-white/20 shadow-lg overflow-hidden">
         <div className="animate-valo-marquee whitespace-nowrap flex items-center font-condensed font-bold text-sm sm:text-lg tracking-[0.22em] text-white uppercase">
           <span>{marqueeText}</span>
           <span>{marqueeText}</span>
@@ -79,41 +25,20 @@ export function WeaponSweepDivider() {
         </div>
       </div>
 
-      {/* ── SCRUBBED WEAPON FLY-BY SHOWCASE ── */}
-      <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-28 sm:h-36 flex items-center justify-between pointer-events-none">
-        {/* Tactical Knife (Left to Right Sweep) */}
-        {!meleeError && (
-          <div
-            ref={meleeRef}
-            className="relative w-36 sm:w-56 h-16 sm:h-24 opacity-65 drop-shadow-[0_10px_20px_rgba(0,0,0,0.6)]"
-          >
-            <Image
-              src="/images/valorant/weapon-melee.png"
-              alt="Valorant Tactical Knife"
-              fill
-              sizes="(max-width: 768px) 150px, 220px"
-              className="object-contain filter contrast-125"
-              onError={() => setMeleeError(true)}
-            />
-          </div>
-        )}
-
-        {/* Vandal Rifle (Right to Left Sweep) */}
-        {!vandalError && (
-          <div
-            ref={vandalRef}
-            className="relative w-64 sm:w-96 lg:w-[480px] h-20 sm:h-28 opacity-85 drop-shadow-[0_15px_30px_rgba(0,0,0,0.8)] ml-auto"
-          >
-            <Image
-              src="/images/valorant/weapon-vandal.png"
-              alt="Valorant Vandal Rifle"
-              fill
-              sizes="(max-width: 768px) 300px, 480px"
-              className="object-contain filter contrast-125"
-              onError={() => setVandalError(true)}
-            />
-          </div>
-        )}
+      {/* ── SLEEK GEOMETRIC VALORANT DIVIDER ── */}
+      <div
+        aria-hidden="true"
+        className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-5 sm:pt-6 flex items-center gap-3"
+      >
+        <span className="h-[2px] w-8 sm:w-14 bg-[#FF4655] shrink-0" />
+        <span className="h-1.5 w-1.5 rotate-45 bg-[#00E5FF] shrink-0" />
+        <span className="h-px flex-1 bg-gradient-to-r from-[#2A3B4C] via-[#2A3B4C]/60 to-transparent" />
+        <span className="font-mono text-[10px] tracking-[0.24em] text-ink-subtle uppercase shrink-0">
+          SECTOR 02
+        </span>
+        <span className="h-px flex-1 bg-gradient-to-l from-[#2A3B4C] via-[#2A3B4C]/60 to-transparent" />
+        <span className="h-1.5 w-1.5 rotate-45 bg-[#FF4655] shrink-0" />
+        <span className="h-[2px] w-8 sm:w-14 bg-[#00E5FF] shrink-0" />
       </div>
     </div>
   );

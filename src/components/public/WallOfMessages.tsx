@@ -35,6 +35,8 @@ export function WallOfMessages({ messages }: WallOfMessagesProps) {
     const defaultTabs = [
       "Semua",
       "Gen 21",
+      "Gen 20",
+      "Gen 19",
       "Gen 18",
       "Gen 17",
       "Gen 16",

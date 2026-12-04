@@ -200,7 +200,7 @@ export function RsvpForm({
         {/* 2-Column Responsive Layout */}
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-start">
           {/* ════ KOLOM KIRI (STICKY): LIVE PLAYER CARD PREVIEW ════ */}
-          <div className="lg:col-span-5 sticky top-24 space-y-4">
+          <div className="lg:col-span-5 lg:sticky lg:top-24 space-y-3 sm:space-y-4">
             <div className="flex items-center justify-between">
               <span className="font-condensed font-bold text-xs tracking-[0.16em] text-ink-muted uppercase">
                 LIVE PLAYER CARD PREVIEW
@@ -211,8 +211,38 @@ export function RsvpForm({
               </span>
             </div>
 
-            {/* Tactical Player Card Container */}
-            <div className="relative w-full aspect-[9/14] max-w-[340px] mx-auto bg-[#14202C] border-2 border-edge hover:border-brand/60 transition-colors valo-chamfer overflow-hidden shadow-2xl flex flex-col justify-between p-5 select-none">
+            {/* Mobile Compact Horizontal Player Card (< md) */}
+            <div className="flex md:hidden items-center gap-3 p-3.5 bg-[#14202C] border-2 border-edge valo-chamfer-sm shadow-lg select-none">
+              <div className="relative w-11 h-11 rounded-full border-2 border-[#FF4655] bg-black/60 flex items-center justify-center shrink-0">
+                <ShieldCheck className="w-5 h-5 text-[#FF4655]" />
+              </div>
+
+              <div className="min-w-0 flex-1 space-y-1">
+                <span className="font-display font-bold uppercase text-base text-white tracking-wide block whitespace-nowrap truncate">
+                  {previewName}
+                </span>
+                <div className="flex items-center gap-1.5 min-w-0">
+                  <span className="px-1.5 py-0.5 bg-[#FF4655]/20 border border-[#FF4655]/50 font-condensed font-bold text-[10px] uppercase text-[#FF4655] tracking-wider whitespace-nowrap truncate">
+                    {previewDivision}
+                  </span>
+                  <span className="px-1.5 py-0.5 bg-white/10 border border-white/20 font-condensed font-bold text-[10px] uppercase text-white/90 tracking-wider whitespace-nowrap truncate">
+                    {generation ? generation : "STANDBY"}
+                  </span>
+                </div>
+              </div>
+
+              <div className="shrink-0 text-right space-y-1">
+                <span className="font-mono font-bold text-[10px] text-[#FF4655] tracking-wider bg-black/40 px-1.5 py-0.5 border border-[#FF4655]/40 block whitespace-nowrap">
+                  SE-MUBES-XXX
+                </span>
+                <span className="font-mono font-bold text-xs text-[#00E5FF] tracking-wider tabular-nums block whitespace-nowrap">
+                  {entryFeeAmount}
+                </span>
+              </div>
+            </div>
+
+            {/* Desktop Full Vertical Tactical Player Card (>= md) */}
+            <div className="hidden md:flex relative w-full aspect-[9/14] max-w-[340px] mx-auto bg-[#14202C] border-2 border-edge hover:border-brand/60 transition-colors valo-chamfer overflow-hidden shadow-2xl flex-col justify-between p-5 select-none">
               {/* Card Background Texture */}
               <div className="absolute inset-0 pointer-events-none opacity-20 mix-blend-luminosity">
                 <Image

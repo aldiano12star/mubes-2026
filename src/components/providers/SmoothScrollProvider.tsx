@@ -45,23 +45,49 @@ export function SmoothScrollProvider({
     // 3. Matikan lagSmoothing GSAP agar tidak terjadi jitter saat frame berat
     gsap.ticker.lagSmoothing(0);
 
-    // 4. Handle klik anchor link smooth scroll (#id)
+    // 4. Handle klik anchor link smooth scroll (#id atau /#id)
     const handleAnchorClick = (e: MouseEvent) => {
       const target = (e.target as HTMLElement).closest("a");
       if (!target) return;
       const href = target.getAttribute("href");
-      if (href && href.startsWith("#") && href.length > 1) {
-        const targetEl = document.querySelector(href);
+      if (!href) return;
+
+      let hash = "";
+      if (href.startsWith("#") && href.length > 1) {
+        hash = href;
+      } else if (
+        href.startsWith("/#") &&
+        href.length > 2 &&
+        window.location.pathname === "/"
+      ) {
+        hash = href.slice(1);
+      }
+
+      if (hash) {
+        const targetEl = document.querySelector(hash);
         if (targetEl) {
           e.preventDefault();
-          lenis.scrollTo(targetEl as HTMLElement, { offset: -70 });
+          lenis.scrollTo(targetEl as HTMLElement, { offset: -76 });
+          window.history.replaceState(null, "", hash);
         }
       }
     };
 
     document.addEventListener("click", handleAnchorClick);
 
+    // 5. Handle hash URL saat halaman pertama dimuat (misal /#rsvp-section)
+    let initialHashTimer: ReturnType<typeof setTimeout> | null = null;
+    if (window.location.hash && window.location.hash.length > 1) {
+      const initialTarget = document.querySelector(window.location.hash);
+      if (initialTarget) {
+        initialHashTimer = setTimeout(() => {
+          lenis.scrollTo(initialTarget as HTMLElement, { offset: -76 });
+        }, 120);
+      }
+    }
+
     return () => {
+      if (initialHashTimer) clearTimeout(initialHashTimer);
       document.removeEventListener("click", handleAnchorClick);
       gsap.ticker.remove(updateTicker);
       lenis.destroy();

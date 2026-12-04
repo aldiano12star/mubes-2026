@@ -30,7 +30,7 @@ export function IntroCurtain() {
           initial={{ clipPath: "polygon(0 0, 100% 0, 100% 100%, 0 100%)" }}
           exit={{
             clipPath: "polygon(0 0, 100% 0, 100% 0%, 0 -15%)",
-            transition: { duration: 0.65, ease: [0.76, 0, 0.24, 1] },
+            transition: { duration: 0.4, ease: [0.76, 0, 0.24, 1] },
           }}
           className="fixed inset-0 z-50 pointer-events-none flex flex-col items-center justify-center bg-[#FF4655] text-white overflow-hidden"
         >
@@ -41,7 +41,7 @@ export function IntroCurtain() {
             initial={{ scale: 0.85, opacity: 0 }}
             animate={{ scale: 1, opacity: 1 }}
             exit={{ scale: 1.08, opacity: 0, y: -40 }}
-            transition={{ duration: 0.45 }}
+            transition={{ duration: 0.35 }}
             className="relative z-10 flex flex-col items-center text-center px-4"
           >
             <div className="w-12 h-[3px] bg-white mb-3" />

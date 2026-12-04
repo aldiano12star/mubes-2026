@@ -12,7 +12,7 @@ import {
   ChevronUp,
   Crosshair,
 } from "lucide-react";
-import { motion } from "motion/react";
+import { motion, AnimatePresence } from "motion/react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { EVENT_DEFAULTS } from "@/lib/constants";
@@ -91,6 +91,7 @@ export function EventBriefingSection({
 }: EventBriefingSectionProps) {
   const containerRef = useRef<HTMLDivElement>(null);
   const timelineRef = useRef<HTMLDivElement>(null);
+  const schoolPhotoRef = useRef<HTMLDivElement>(null);
 
   // Fallback state untuk foto & blueprint venue sekolah
   const [useFallbackPhoto, setUseFallbackPhoto] = useState(false);
@@ -153,14 +154,78 @@ export function EventBriefingSection({
           }
         );
       }
+      // 3. Subtle scale reveal untuk foto udara SMA Negeri 1 Bantul
+      if (schoolPhotoRef.current) {
+        gsap.fromTo(
+          schoolPhotoRef.current,
+          { scale: 1.06 },
+          {
+            scale: 1,
+            duration: 0.9,
+            ease: "power2.out",
+            scrollTrigger: {
+              trigger: schoolPhotoRef.current,
+              start: "top 85%",
+            },
+          }
+        );
+      }
     }, containerRef);
 
     return () => ctx.revert();
-  }, [isExpanded]);
+  }, []);
 
-  const visibleRundown =
-    rundown.length > 6 && !isExpanded ? rundown.slice(0, 6) : rundown;
-  const hiddenCount = rundown.length - 6;
+  const baseRundown = rundown.slice(0, 6);
+  const extraRundown = rundown.slice(6);
+  const hiddenCount = extraRundown.length;
+
+  const renderRundownRow = (item: RundownItem, idx: number) => {
+    const stepNum = String(idx + 1).padStart(2, "0");
+    const isActive = activeSessionIndex === idx;
+
+    return (
+      <motion.div
+        key={`${item.time}-${idx}`}
+        onClick={() =>
+          setActiveSessionIndex((prev) => (prev === idx ? null : idx))
+        }
+        whileTap={{ scale: 0.99 }}
+        transition={{ type: "spring", stiffness: 420, damping: 28 }}
+        className={`rundown-row group relative py-5 sm:py-6 px-4 transition-all duration-300 flex flex-col sm:flex-row sm:items-baseline gap-4 sm:gap-6 border-l-4 cursor-pointer select-none ${
+          isActive
+            ? "bg-[#0F1923]/[0.08] border-l-[#FF4655]"
+            : "hover:bg-[#0F1923]/[0.035] border-l-transparent hover:border-l-[#FF4655]"
+        }`}
+      >
+        <div
+          className={`font-display font-bold text-3xl sm:text-4xl transition-colors shrink-0 w-12 ${
+            isActive
+              ? "text-[#FF4655]"
+              : "text-[#0F1923]/30 group-hover:text-[#FF4655]"
+          }`}
+        >
+          {stepNum}
+        </div>
+
+        <div className="font-mono font-bold text-xs sm:text-sm text-[#FF4655] shrink-0 sm:w-44 tracking-wider">
+          {item.time}
+        </div>
+
+        <div
+          className={`min-w-0 flex-1 space-y-1 transition-transform duration-300 ${
+            isActive ? "translate-x-1" : "group-hover:translate-x-1.5"
+          }`}
+        >
+          <h3 className="font-display font-bold uppercase text-lg sm:text-xl text-[#0F1923] tracking-wide">
+            {item.title}
+          </h3>
+          <p className="font-sans text-xs sm:text-sm text-[#0F1923]/75 leading-relaxed">
+            {item.description}
+          </p>
+        </div>
+      </motion.div>
+    );
+  };
 
   return (
     <section
@@ -205,19 +270,21 @@ export function EventBriefingSection({
               <div className="lg:col-span-8 flex flex-col justify-between border-b lg:border-b-0 lg:border-r border-white/10 bg-[#0F1923]">
                 {/* Frame Foto Utama 100% Bersih */}
                 <div className="relative w-full h-[240px] sm:h-[300px] lg:h-[340px] overflow-hidden group">
-                  <Image
-                    src={
-                      useFallbackPhoto
-                        ? "/images/valorant/map-ascent-splash.png"
-                        : schoolPhotoSrc
-                    }
-                    alt="Foto Udara SMA Negeri 1 Bantul"
-                    fill
-                    sizes="(max-width: 1024px) 100vw, 65vw"
-                    className="object-cover group-hover:scale-102 transition-transform duration-700"
-                    priority
-                    onError={() => setUseFallbackPhoto(true)}
-                  />
+                  <div ref={schoolPhotoRef} className="relative w-full h-full">
+                    <Image
+                      src={
+                        useFallbackPhoto
+                          ? "/images/valorant/map-ascent-splash.png"
+                          : schoolPhotoSrc
+                      }
+                      alt="Foto Udara SMA Negeri 1 Bantul"
+                      fill
+                      sizes="(max-width: 1024px) 100vw, 65vw"
+                      className="object-cover group-hover:scale-102 transition-transform duration-700"
+                      priority
+                      onError={() => setUseFallbackPhoto(true)}
+                    />
+                  </div>
 
                   {/* Corner Accents Minimalis Tanpa Menutupi Foto */}
                   <div className="absolute top-3 right-3 pointer-events-none opacity-40">
@@ -359,58 +426,24 @@ export function EventBriefingSection({
               ref={timelineRef}
               className="space-y-0 divide-y divide-[#0F1923]/15 border-y border-[#0F1923]/20"
             >
-              {visibleRundown.map((item, idx) => {
-                const stepNum = String(idx + 1).padStart(2, "0");
-                const isActive = activeSessionIndex === idx;
+              {baseRundown.map((item, idx) => renderRundownRow(item, idx))}
 
-                return (
+              <AnimatePresence initial={false}>
+                {isExpanded && extraRundown.length > 0 && (
                   <motion.div
-                    key={idx}
-                    onClick={() =>
-                      setActiveSessionIndex((prev) => (prev === idx ? null : idx))
-                    }
-                    whileTap={{ scale: 0.99 }}
-                    transition={{ type: "spring", stiffness: 420, damping: 28 }}
-                    className={`rundown-row group relative py-5 sm:py-6 px-4 transition-all duration-300 flex flex-col sm:flex-row sm:items-baseline gap-4 sm:gap-6 border-l-4 cursor-pointer select-none ${
-                      isActive
-                        ? "bg-[#0F1923]/[0.08] border-l-[#FF4655]"
-                        : "hover:bg-[#0F1923]/[0.035] border-l-transparent hover:border-l-[#FF4655]"
-                    }`}
+                    key="extra-rundown"
+                    initial={{ height: 0, opacity: 0 }}
+                    animate={{ height: "auto", opacity: 1 }}
+                    exit={{ height: 0, opacity: 0 }}
+                    transition={{ type: "spring", stiffness: 260, damping: 28 }}
+                    className="overflow-hidden divide-y divide-[#0F1923]/15"
                   >
-                    {/* Big Bold Anton Step Number */}
-                    <div
-                      className={`font-display font-bold text-3xl sm:text-4xl transition-colors shrink-0 w-12 ${
-                        isActive
-                          ? "text-[#FF4655]"
-                          : "text-[#0F1923]/30 group-hover:text-[#FF4655]"
-                      }`}
-                    >
-                      {stepNum}
-                    </div>
-
-                    {/* Time Badge */}
-                    <div className="font-mono font-bold text-xs sm:text-sm text-[#FF4655] shrink-0 sm:w-44 tracking-wider">
-                      {item.time}
-                    </div>
-
-                    {/* Title & Description dengan Pergeseran Taktis */}
-                    <div
-                      className={`min-w-0 flex-1 space-y-1 transition-transform duration-300 ${
-                        isActive
-                          ? "translate-x-1"
-                          : "group-hover:translate-x-1.5"
-                      }`}
-                    >
-                      <h3 className="font-display font-bold uppercase text-lg sm:text-xl text-[#0F1923] tracking-wide">
-                        {item.title}
-                      </h3>
-                      <p className="font-sans text-xs sm:text-sm text-[#0F1923]/75 leading-relaxed">
-                        {item.description}
-                      </p>
-                    </div>
+                    {extraRundown.map((item, idx) =>
+                      renderRundownRow(item, idx + 6)
+                    )}
                   </motion.div>
-                );
-              })}
+                )}
+              </AnimatePresence>
             </div>
 
             {/* Tombol Buka/Tutup Rundown Panjang */}

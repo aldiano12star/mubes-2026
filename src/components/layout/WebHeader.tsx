@@ -4,9 +4,16 @@ import React, { useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { Shield } from "lucide-react";
+import { motion, useScroll, useSpring } from "motion/react";
 
 export function WebHeader() {
   const [imgError, setImgError] = useState(false);
+  const { scrollYProgress } = useScroll();
+  const scaleX = useSpring(scrollYProgress, {
+    stiffness: 280,
+    damping: 32,
+    restDelta: 0.001,
+  });
 
   return (
     <header className="sticky top-0 z-30 w-full border-b border-edge/80 bg-surface/90 backdrop-blur-md">
@@ -77,6 +84,13 @@ export function WebHeader() {
           </Link>
         </div>
       </div>
+
+      {/* Tactical Scroll Progress Bar */}
+      <motion.div
+        aria-hidden="true"
+        style={{ scaleX }}
+        className="absolute bottom-0 left-0 right-0 h-[2px] origin-left bg-gradient-to-r from-[#FF4655] via-[#FF4655] to-[#00E5FF] pointer-events-none"
+      />
     </header>
   );
 }

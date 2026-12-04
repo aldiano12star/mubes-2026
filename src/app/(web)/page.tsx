@@ -4,6 +4,7 @@ import { prisma } from "@/lib/prisma";
 import { EVENT_DEFAULTS } from "@/lib/constants";
 import { IntroCurtain } from "@/components/public/IntroCurtain";
 import { HeroBriefing } from "@/components/public/HeroBriefing";
+import { MobileStickyCta } from "@/components/public/MobileStickyCta";
 import { WeaponSweepDivider } from "@/components/public/WeaponSweepDivider";
 import {
   EventBriefingSection,
@@ -102,8 +103,12 @@ export default async function PublicHomePage() {
           entryFeeNote={settings?.entryFeeNote ?? EVENT_DEFAULTS.entryFeeNote}
         />
 
-        {/* ── TRANSISI 1 -> 2: KINETIC MARQUEE & SCRUBBED VANDAL SWEEP ── */}
-        <WeaponSweepDivider />
+        {/* ── TRANSISI 1 -> 2: KINETIC MARQUEE & GEOMETRIC DIVIDER ── */}
+        <WeaponSweepDivider
+          eventDateDisplay={
+            settings?.eventDateDisplay ?? EVENT_DEFAULTS.eventDateDisplay
+          }
+        />
 
         {/* ── SEKSI 2: EDITORIAL RUNDOWN & TACTICAL MAP VENUE ── */}
         <EventBriefingSection
@@ -129,6 +134,14 @@ export default async function PublicHomePage() {
         {/* ── SEKSI 4: CROSS-GEN TACTICAL COMMS (WALL OF MESSAGES) ── */}
         <WallOfMessages messages={validMessages} />
       </div>
+
+      {/* ── MOBILE STICKY BOTTOM CTA ── */}
+      <MobileStickyCta
+        entryFeeLabel={settings?.entryFeeLabel ?? EVENT_DEFAULTS.entryFeeLabel}
+        entryFeeAmount={
+          settings?.entryFeeAmount ?? EVENT_DEFAULTS.entryFeeAmount
+        }
+      />
     </>
   );
 }
