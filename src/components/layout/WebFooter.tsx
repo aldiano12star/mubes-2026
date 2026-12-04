@@ -7,7 +7,6 @@ import {
   Clock,
   MessageCircle,
   ExternalLink,
-  ShieldAlert,
 } from "lucide-react";
 import { EVENT_DEFAULTS } from "@/lib/constants";
 
@@ -50,17 +49,17 @@ export function WebFooter() {
         <span className="w-2/5 h-full bg-[#00E5FF]" />
       </div>
 
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 lg:py-16">
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12 gap-10 lg:gap-8">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 lg:py-12">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12 gap-6 lg:gap-8">
           {/* KOLOM 1: IDENTITAS ACARA & ORGANISASI */}
-          <div className="lg:col-span-5 space-y-4">
+          <div className="lg:col-span-5 space-y-3">
             <div className="flex items-center gap-3.5">
-              <div className="relative h-12 w-12 shrink-0">
+              <div className="relative h-11 w-11 shrink-0">
                 <Image
                   src="/images/logo-saba-exploit.png"
                   alt="Logo Saba ExploIT"
                   fill
-                  sizes="48px"
+                  sizes="44px"
                   className="object-contain"
                 />
               </div>
@@ -78,24 +77,16 @@ export function WebFooter() {
               Musyawarah Besar Saba ExploIT 2026 menjadi forum musyawarah organisasi dan temu kangen anggota aktif serta alumni lintas generasi.
             </p>
 
-            <div className="space-y-2 pt-2">
-              <div className="flex items-start gap-2.5 text-xs text-ink-subtle">
-                <MapPin className="h-4 w-4 text-brand shrink-0 mt-0.5" />
-                <span className="leading-snug">
-                  SMA Negeri 1 Bantul • {EVENT_DEFAULTS.venueAddress}
-                </span>
-              </div>
-              <div className="flex items-center gap-2.5 text-xs text-ink-subtle">
-                <ShieldAlert className="h-4 w-4 text-[#00E5FF] shrink-0" />
-                <span className="font-mono text-[11px] text-[#00E5FF] tracking-wider uppercase">
-                  STATUS: PROTOKOL TERBUKA
-                </span>
-              </div>
+            <div className="flex items-start gap-2 text-xs text-ink-subtle pt-1">
+              <MapPin className="h-4 w-4 text-brand shrink-0 mt-0.5" />
+              <span className="leading-snug">
+                SMA Negeri 1 Bantul • {EVENT_DEFAULTS.venueAddress}
+              </span>
             </div>
           </div>
 
           {/* KOLOM 2: NAVIGASI */}
-          <div className="lg:col-span-3 space-y-3">
+          <div className="lg:col-span-3 space-y-2.5">
             <div className="flex items-center gap-2 border-b border-edge/60 pb-2">
               <span className="w-1.5 h-1.5 rounded-full bg-[#FF4655]" />
               <h4 className="font-condensed font-bold text-xs text-ink tracking-[0.2em] uppercase">
@@ -103,14 +94,17 @@ export function WebFooter() {
               </h4>
             </div>
 
-            <nav className="flex flex-col space-y-1" aria-label="Navigasi Footer">
+            <nav
+              className="grid grid-cols-2 lg:grid-cols-1 gap-x-4 gap-y-1"
+              aria-label="Navigasi Footer"
+            >
               {navLinks.map((item) => (
                 <Link
                   key={item.href}
                   href={item.href}
-                  className="min-h-[44px] flex items-center text-xs sm:text-sm text-ink-muted hover:text-white transition-colors group px-1"
+                  className="min-h-[44px] flex items-center text-xs sm:text-sm text-ink-muted hover:text-white transition-colors group px-1 min-w-0"
                 >
-                  <span className="w-1.5 h-1.5 bg-edge group-hover:bg-[#FF4655] transition-colors rounded-none mr-2.5 shrink-0" />
+                  <span className="w-1.5 h-1.5 bg-edge group-hover:bg-[#FF4655] transition-colors rounded-none mr-2 shrink-0" />
                   <span className="truncate">{item.label}</span>
                 </Link>
               ))}
@@ -118,7 +112,7 @@ export function WebFooter() {
           </div>
 
           {/* KOLOM 3: JADWAL & NARAHUBUNG */}
-          <div className="lg:col-span-4 space-y-4">
+          <div className="lg:col-span-4 space-y-3">
             <div className="flex items-center gap-2 border-b border-edge/60 pb-2">
               <span className="w-1.5 h-1.5 rounded-full bg-[#00E5FF]" />
               <h4 className="font-condensed font-bold text-xs text-ink tracking-[0.2em] uppercase">
@@ -126,7 +120,7 @@ export function WebFooter() {
               </h4>
             </div>
 
-            <div className="p-3.5 bg-[#14202C] border border-[#243545] space-y-1.5 text-xs">
+            <div className="p-3 bg-[#14202C] border border-[#243545] space-y-1 text-xs">
               <div className="flex items-center gap-2 text-ink font-semibold">
                 <Calendar className="h-3.5 w-3.5 text-brand shrink-0" />
                 <span>{EVENT_DEFAULTS.eventDateDisplay}</span>
@@ -137,18 +131,18 @@ export function WebFooter() {
               </div>
             </div>
 
-            <div className="space-y-2 pt-1">
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-1 gap-2">
               <a
                 href="https://instagram.com/sabaexploit"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="min-h-[44px] w-full flex items-center justify-between px-3.5 py-2 bg-[#101B26] hover:bg-[#162534] border border-[#243545] hover:border-[#FF4655]/60 transition-colors text-xs text-ink group"
+                className="min-h-[44px] w-full flex items-center justify-between px-3 py-2 bg-[#101B26] hover:bg-[#162534] border border-[#243545] hover:border-[#FF4655]/60 transition-colors text-xs text-ink group"
               >
-                <div className="flex items-center gap-2.5">
+                <div className="flex items-center gap-2 min-w-0">
                   <InstagramIcon className="h-4 w-4 text-[#FF4655] shrink-0" />
-                  <span className="font-mono text-xs">@sabaexploit</span>
+                  <span className="font-mono text-xs truncate">@sabaexploit</span>
                 </div>
-                <ExternalLink className="h-3.5 w-3.5 text-ink-subtle group-hover:text-white transition-colors" />
+                <ExternalLink className="h-3.5 w-3.5 text-ink-subtle group-hover:text-white transition-colors shrink-0" />
               </a>
 
               <a
@@ -157,20 +151,22 @@ export function WebFooter() {
                 )}`}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="min-h-[44px] w-full flex items-center justify-between px-3.5 py-2 bg-[#101B26] hover:bg-[#162534] border border-[#243545] hover:border-[#00E5FF]/60 transition-colors text-xs text-ink group"
+                className="min-h-[44px] w-full flex items-center justify-between px-3 py-2 bg-[#101B26] hover:bg-[#162534] border border-[#243545] hover:border-[#00E5FF]/60 transition-colors text-xs text-ink group"
               >
-                <div className="flex items-center gap-2.5">
+                <div className="flex items-center gap-2 min-w-0">
                   <MessageCircle className="h-4 w-4 text-[#00E5FF] shrink-0" />
-                  <span className="font-mono text-xs">Hubungi Humas (+{EVENT_DEFAULTS.contactWhatsapp})</span>
+                  <span className="font-mono text-xs truncate">
+                    Humas (+{EVENT_DEFAULTS.contactWhatsapp})
+                  </span>
                 </div>
-                <ExternalLink className="h-3.5 w-3.5 text-ink-subtle group-hover:text-white transition-colors" />
+                <ExternalLink className="h-3.5 w-3.5 text-ink-subtle group-hover:text-white transition-colors shrink-0" />
               </a>
             </div>
           </div>
         </div>
 
         {/* BOTTOM BAR COPYRIGHT */}
-        <div className="mt-12 pt-6 border-t border-[#243545] flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-ink-subtle font-mono">
+        <div className="mt-8 pt-5 border-t border-[#243545] flex flex-col sm:flex-row items-center justify-between gap-2.5 text-xs text-ink-subtle font-mono">
           <div className="text-center sm:text-left">
             &copy; {currentYear} Saba ExploIT — SMA Negeri 1 Bantul. All rights reserved.
           </div>

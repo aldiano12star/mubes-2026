@@ -140,7 +140,6 @@
 
 .animate-page-enter {
   animation: pageEnter 140ms ease-out;
-  will-change: opacity;
 }
 
 @media (prefers-reduced-motion: reduce) {

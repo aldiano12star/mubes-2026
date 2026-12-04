@@ -1,5 +1,6 @@
 "use server";
 
+import crypto from "crypto";
 import { redirect } from "next/navigation";
 import {
   createPanitiaSession,
@@ -46,8 +47,18 @@ export async function loginPanitiaAction(
     };
   }
 
-  // 3. Verifikasi kecocokan username dan password
-  if (username !== expectedUsername || password !== expectedPassword) {
+  // 3. Verifikasi kecocokan username dan password secara constant-time
+  const usernameMatch = crypto.timingSafeEqual(
+    crypto.createHash("sha256").update(username).digest(),
+    crypto.createHash("sha256").update(expectedUsername).digest()
+  );
+  const passwordMatch = crypto.timingSafeEqual(
+    crypto.createHash("sha256").update(password).digest(),
+    crypto.createHash("sha256").update(expectedPassword).digest()
+  );
+
+  if (!usernameMatch || !passwordMatch) {
+    await new Promise((resolve) => setTimeout(resolve, 500));
     return {
       success: false,
       error: "Username atau password panitia salah. Silakan periksa kembali.",

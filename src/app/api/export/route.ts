@@ -9,7 +9,8 @@ export const dynamic = "force-dynamic";
  */
 function escapeCsv(value: unknown): string {
   const str = String(value ?? "").trim();
-  return `"${str.replace(/"/g, '""')}"`;
+  const safeStr = /^[=+\-@\t\r]/.test(str) ? `'${str}` : str;
+  return `"${safeStr.replace(/"/g, '""')}"`;
 }
 
 /**

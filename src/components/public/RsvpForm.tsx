@@ -4,6 +4,7 @@ import React, { useState, useRef, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import Image from "next/image";
 import { motion, AnimatePresence } from "motion/react";
+import confetti from "canvas-confetti";
 import {
   Lock,
   MessageSquare,
@@ -46,6 +47,7 @@ export function RsvpForm({
   const [generation, setGeneration] = useState<PublicGeneration | "">("");
   const [message, setMessage] = useState("");
   const [isAnonymous, setIsAnonymous] = useState(false);
+  const [websiteUrl, setWebsiteUrl] = useState("");
 
   // Custom Dropdown State
   const [isGenDropdownOpen, setIsGenDropdownOpen] = useState(false);
@@ -111,6 +113,7 @@ export function RsvpForm({
         generation,
         message,
         isAnonymous,
+        website_url: websiteUrl,
       });
 
       if (!response.success) {
@@ -134,6 +137,17 @@ export function RsvpForm({
       }
 
       toast.success(response.message);
+      try {
+        confetti({
+          particleCount: 65,
+          spread: 70,
+          origin: { y: 0.7 },
+          colors: ["#FF4655", "#00E5FF", "#ECE8E1"],
+          disableForReducedMotion: true,
+        });
+      } catch {
+        // Abaikan jika canvas confetti tidak didukung
+      }
       router.push(`/tiket/${response.data.ticketCode}`);
     } catch (err) {
       console.error("[RSVP Form Error]:", err);
@@ -212,27 +226,40 @@ export function RsvpForm({
             </div>
 
             {/* Mobile Compact Horizontal Player Card (< md) */}
-            <div className="flex md:hidden items-center gap-3 p-3.5 bg-[#14202C] border-2 border-edge valo-chamfer-sm shadow-lg select-none">
-              <div className="relative w-11 h-11 rounded-full border-2 border-[#FF4655] bg-black/60 flex items-center justify-center shrink-0">
+            <div className="relative flex md:hidden items-center gap-3 p-3.5 bg-[#0F1923] border-2 border-edge border-l-4 border-l-[#FF4655] valo-chamfer-sm shadow-lg select-none overflow-hidden">
+              {/* Lapisan Gambar Peta Taktis + Overlay Gelap Pekat + Grid */}
+              <div aria-hidden="true" className="absolute inset-0 pointer-events-none">
+                <Image
+                  src="/images/valorant/map-ascent-splash.png"
+                  alt=""
+                  fill
+                  sizes="400px"
+                  className="object-cover"
+                />
+                <div className="absolute inset-0 bg-[#0F1923]/82" />
+                <div className="absolute inset-0 valo-tactical-grid opacity-40" />
+              </div>
+
+              <div className="relative z-10 w-11 h-11 rounded-full border-2 border-[#FF4655] bg-[#0F1923]/80 flex items-center justify-center shrink-0 shadow-md">
                 <ShieldCheck className="w-5 h-5 text-[#FF4655]" />
               </div>
 
-              <div className="min-w-0 flex-1 space-y-1">
-                <span className="font-display font-bold uppercase text-base text-white tracking-wide block whitespace-nowrap truncate">
+              <div className="relative z-10 min-w-0 flex-1 space-y-1">
+                <span className="font-display font-bold uppercase text-base text-white tracking-wide block whitespace-nowrap truncate drop-shadow-xs">
                   {previewName}
                 </span>
                 <div className="flex items-center gap-1.5 min-w-0">
-                  <span className="px-1.5 py-0.5 bg-[#FF4655]/20 border border-[#FF4655]/50 font-condensed font-bold text-[10px] uppercase text-[#FF4655] tracking-wider whitespace-nowrap truncate">
+                  <span className="px-1.5 py-0.5 bg-[#FF4655]/25 border border-[#FF4655]/60 font-condensed font-bold text-[10px] uppercase text-[#FF4655] tracking-wider whitespace-nowrap truncate">
                     {previewDivision}
                   </span>
-                  <span className="px-1.5 py-0.5 bg-white/10 border border-white/20 font-condensed font-bold text-[10px] uppercase text-white/90 tracking-wider whitespace-nowrap truncate">
+                  <span className="px-1.5 py-0.5 bg-white/10 border border-white/25 font-condensed font-bold text-[10px] uppercase text-white tracking-wider whitespace-nowrap truncate">
                     {generation ? generation : "STANDBY"}
                   </span>
                 </div>
               </div>
 
-              <div className="shrink-0 text-right space-y-1">
-                <span className="font-mono font-bold text-[10px] text-[#FF4655] tracking-wider bg-black/40 px-1.5 py-0.5 border border-[#FF4655]/40 block whitespace-nowrap">
+              <div className="relative z-10 shrink-0 text-right space-y-1">
+                <span className="font-mono font-bold text-[10px] text-[#FF4655] tracking-wider bg-[#0F1923]/80 px-1.5 py-0.5 border border-[#FF4655]/50 block whitespace-nowrap">
                   SE-MUBES-XXX
                 </span>
                 <span className="font-mono font-bold text-xs text-[#00E5FF] tracking-wider tabular-nums block whitespace-nowrap">
@@ -242,9 +269,9 @@ export function RsvpForm({
             </div>
 
             {/* Desktop Full Vertical Tactical Player Card (>= md) */}
-            <div className="hidden md:flex relative w-full aspect-[9/14] max-w-[340px] mx-auto bg-[#14202C] border-2 border-edge hover:border-brand/60 transition-colors valo-chamfer overflow-hidden shadow-2xl flex-col justify-between p-5 select-none">
+            <div className="hidden md:flex relative w-full aspect-[9/14] max-w-[340px] mx-auto bg-[#0F1923] border-2 border-edge border-l-4 border-l-[#FF4655] hover:border-brand/60 transition-colors valo-chamfer overflow-hidden shadow-2xl flex-col justify-between p-5 select-none">
               {/* Card Background Texture */}
-              <div className="absolute inset-0 pointer-events-none opacity-20 mix-blend-luminosity">
+              <div aria-hidden="true" className="absolute inset-0 pointer-events-none">
                 <Image
                   src="/images/valorant/map-ascent-splash.png"
                   alt=""
@@ -252,6 +279,8 @@ export function RsvpForm({
                   sizes="340px"
                   className="object-cover"
                 />
+                <div className="absolute inset-0 bg-[#0F1923]/82" />
+                <div className="absolute inset-0 valo-tactical-grid opacity-35" />
               </div>
 
               {/* Decorative Corner Ticks */}
@@ -351,7 +380,24 @@ export function RsvpForm({
               </p>
             </div>
 
-            <form onSubmit={handleSubmit} className="space-y-6">
+            <form onSubmit={handleSubmit} className="space-y-6 relative">
+              {/* Honeypot Anti-Bot (Tersembunyi dari pengguna & screen reader) */}
+              <div
+                aria-hidden="true"
+                className="absolute opacity-0 pointer-events-none h-0 w-0 overflow-hidden"
+              >
+                <label htmlFor="website_url">Website</label>
+                <input
+                  id="website_url"
+                  name="website_url"
+                  type="text"
+                  tabIndex={-1}
+                  autoComplete="off"
+                  value={websiteUrl}
+                  onChange={(e) => setWebsiteUrl(e.target.value)}
+                />
+              </div>
+
               {/* 1. Nama Lengkap */}
               <div className="space-y-2">
                 <label

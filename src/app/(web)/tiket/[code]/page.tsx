@@ -200,9 +200,9 @@ export default async function TicketPage({
           />
 
           {/* ── 1. HEADER TIKET UNIVERSAL VALORANT ── */}
-          <div className="px-6 pt-6 pb-4 flex items-center justify-between border-b border-[#243545] bg-[#111A24]/90">
+          <div className="px-5 sm:px-6 pt-6 pb-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-[#243545] bg-[#111A24]/90">
             {/* Sisi Kiri: Logo Resmi Saba ExploIT + Identitas Mubes */}
-            <div className="flex items-center gap-3.5">
+            <div className="flex items-center gap-3.5 min-w-0">
               <div className="relative h-11 w-11 sm:h-12 sm:w-12 shrink-0">
                 <Image
                   src="/images/logo-saba-exploit.png"
@@ -213,43 +213,43 @@ export default async function TicketPage({
                   priority
                 />
               </div>
-              <div className="flex flex-col">
+              <div className="flex flex-col min-w-0">
                 <span className="font-display font-bold text-base sm:text-lg text-ink tracking-wider uppercase leading-none">
                   MUBES 2026
                 </span>
-                <span className="font-condensed font-semibold text-[11px] text-[#FF4655] tracking-[0.16em] uppercase mt-1">
+                <span className="font-condensed font-semibold text-[11px] text-[#FF4655] tracking-[0.16em] uppercase mt-1 truncate">
                   {eventSubtitle}
                 </span>
               </div>
             </div>
 
             {/* Sisi Kanan: Badge Resmi HTM */}
-            <div className="flex items-center gap-2">
-              <div className="px-3 py-1 bg-[#00E5FF]/10 border border-[#00E5FF]/50 text-[#00E5FF] font-mono text-[11px] font-bold tracking-wider uppercase">
+            <div className="flex items-center gap-2 self-start sm:self-auto shrink-0">
+              <div className="px-3 py-1 bg-[#00E5FF]/10 border border-[#00E5FF]/50 text-[#00E5FF] font-mono text-[11px] font-bold tracking-wider uppercase whitespace-nowrap">
                 {entryFeeLabel} • {entryFeeAmount}
               </div>
             </div>
           </div>
 
           {/* ── 2. BLOK IDENTITAS PESERTA BERGAYA VALORANT NAMEPLATE ── */}
-          <div className="p-6 sm:p-8 space-y-5">
+          <div className="p-5 sm:p-8 space-y-5">
             {/* Header Mini Dossier & Status Check-In */}
-            <div className="flex items-center justify-between border-b border-edge/60 pb-3">
-              <div className="flex items-center gap-2">
-                <span className="w-2 h-2 rounded-full bg-[#FF4655]" />
-                <span className="font-condensed font-bold text-xs tracking-[0.2em] text-ink-subtle uppercase">
+            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-edge/60 pb-3">
+              <div className="flex items-center gap-2 min-w-0">
+                <span className="w-2 h-2 rounded-full bg-[#FF4655] shrink-0" />
+                <span className="font-condensed font-bold text-xs tracking-[0.2em] text-ink-subtle uppercase whitespace-nowrap">
                   OFFICIAL PASS HOLDER
                 </span>
               </div>
 
               {participant.isCheckedIn ? (
-                <div className="flex items-center gap-1.5 text-xs font-mono font-bold text-emerald-400 bg-emerald-500/15 border border-emerald-500/40 px-2.5 py-0.5">
+                <div className="flex items-center gap-1.5 text-[11px] sm:text-xs font-mono font-bold text-emerald-400 bg-emerald-500/15 border border-emerald-500/40 px-2.5 py-0.5 shrink-0 whitespace-nowrap">
                   <CheckCircle2 className="h-3.5 w-3.5 shrink-0" />
                   <span>TERVERIFIKASI HADIR</span>
                 </div>
               ) : (
-                <div className="flex items-center gap-1.5 text-xs font-mono font-bold text-[#00E5FF] bg-[#00E5FF]/10 border border-[#00E5FF]/40 px-2.5 py-0.5">
-                  <span className="w-1.5 h-1.5 rounded-full bg-[#00E5FF] animate-pulse" />
+                <div className="flex items-center gap-1.5 text-[11px] sm:text-xs font-mono font-bold text-[#00E5FF] bg-[#00E5FF]/10 border border-[#00E5FF]/40 px-2.5 py-0.5 shrink-0 whitespace-nowrap">
+                  <span className="w-1.5 h-1.5 rounded-full bg-[#00E5FF] animate-pulse shrink-0" />
                   <span>READY FOR CHECK-IN</span>
                 </div>
               )}
@@ -350,7 +350,7 @@ export default async function TicketPage({
             {/* Baris Bawah Security Auth */}
             <div className="pt-2 flex items-center justify-between font-mono text-[10px] text-ink-subtle border-t border-edge/60">
               <span>SABA EXPLOIT • SECURITY VERIFIED</span>
-              <span className="text-brand font-bold uppercase tracking-wider">PROTOCOL: VALORANT</span>
+              <span className="text-brand font-bold uppercase tracking-wider">MUBES 2026 • SMAN 1 BANTUL</span>
             </div>
           </div>
         </div>

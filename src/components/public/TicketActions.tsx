@@ -5,6 +5,7 @@ import Link from "next/link";
 import { motion } from "motion/react";
 import {
   Download,
+  Share2,
   Copy,
   Check,
   Send,
@@ -22,6 +23,7 @@ interface TicketActionsProps {
 
 export function TicketActions({ ticketCode, hasWhatsapp }: TicketActionsProps) {
   const [copied, setCopied] = useState(false);
+  const [isSharing, setIsSharing] = useState(false);
   const [isResending, setIsResending] = useState(false);
   const [cooldown, setCooldown] = useState(0);
 
@@ -83,7 +85,68 @@ export function TicketActions({ ticketCode, hasWhatsapp }: TicketActionsProps) {
   };
 
   const downloadUrl = `/api/ticket-image/${ticketCode}?download=1`;
+  const imageUrl = `/api/ticket-image/${ticketCode}`;
   const downloadFileName = `E-Ticket-${ticketCode}.png`;
+
+  const handleShareTicket = async () => {
+    if (isSharing || typeof window === "undefined") return;
+    setIsSharing(true);
+
+    try {
+      const canShareApi = typeof navigator !== "undefined" && typeof navigator.share === "function";
+      if (canShareApi) {
+        try {
+          const res = await fetch(imageUrl);
+          if (res.ok) {
+            const blob = await res.blob();
+            const file = new File([blob], downloadFileName, {
+              type: "image/png",
+            });
+            if (
+              typeof navigator.canShare === "function" &&
+              navigator.canShare({ files: [file] })
+            ) {
+              await navigator.share({
+                files: [file],
+                title: "E-Ticket Mubes Saba ExploIT 2026",
+                text: `E-Ticket Resmi Mubes Saba ExploIT 2026 (${ticketCode}) — Ruang Yudistira, SMAN 1 Bantul.`,
+              });
+              return;
+            }
+          }
+        } catch (shareErr) {
+          if (shareErr instanceof Error && shareErr.name === "AbortError") {
+            return;
+          }
+          // Lanjut ke fallback share URL atau salin tautan
+        }
+
+        try {
+          await navigator.share({
+            title: "E-Ticket Mubes Saba ExploIT 2026",
+            text: `E-Ticket Resmi Mubes Saba ExploIT 2026 (${ticketCode})`,
+            url: window.location.href,
+          });
+          return;
+        } catch (urlShareErr) {
+          if (urlShareErr instanceof Error && urlShareErr.name === "AbortError") {
+            return;
+          }
+        }
+      }
+
+      await navigator.clipboard.writeText(window.location.href);
+      setCopied(true);
+      toast.info(
+        "Berbagi gambar langsung tidak didukung di peramban ini. Tautan tiket disalin — silakan gunakan Unduh E-Ticket untuk menyimpan PNG."
+      );
+      setTimeout(() => setCopied(false), 2500);
+    } catch {
+      toast.error("Gagal membagikan E-Ticket. Silakan unduh PNG secara manual.");
+    } finally {
+      setIsSharing(false);
+    }
+  };
 
   return (
     <div className="space-y-6 pt-2">
@@ -100,6 +163,28 @@ export function TicketActions({ ticketCode, hasWhatsapp }: TicketActionsProps) {
           <Download className="h-4 w-4 shrink-0" />
           <span>UNDUH E-TICKET</span>
         </motion.a>
+
+        {/* 1b. Tombol Bagikan E-Ticket (Web Share API) */}
+        <motion.button
+          type="button"
+          disabled={isSharing}
+          onClick={handleShareTicket}
+          whileTap={{ scale: 0.98 }}
+          transition={{ type: "spring", stiffness: 420, damping: 28 }}
+          className="w-full sm:w-auto min-h-[44px] px-5 py-3 border border-[#00E5FF]/50 hover:border-[#00E5FF] bg-[#00E5FF]/10 hover:bg-[#00E5FF]/20 disabled:opacity-50 text-[#00E5FF] font-mono text-xs uppercase tracking-wider inline-flex items-center justify-center gap-2 transition-colors cursor-pointer"
+        >
+          {isSharing ? (
+            <>
+              <Loader2 className="h-4 w-4 animate-spin shrink-0" />
+              <span>MENYIAPKAN...</span>
+            </>
+          ) : (
+            <>
+              <Share2 className="h-4 w-4 shrink-0" />
+              <span>BAGIKAN E-TICKET</span>
+            </>
+          )}
+        </motion.button>
 
         {/* 2. Tombol Salin Tautan Tiket */}
         <motion.button

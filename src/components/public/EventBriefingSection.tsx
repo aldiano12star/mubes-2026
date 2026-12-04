@@ -23,6 +23,48 @@ export interface RundownItem {
   description: string;
 }
 
+type VenuePinCode = "A" | "P" | "R";
+
+interface VenuePin {
+  code: VenuePinCode;
+  title: string;
+  subtitle: string;
+  color: string;
+  dotClass: string;
+  badgeClass: string;
+  positionClass: string;
+}
+
+const VENUE_PINS: VenuePin[] = [
+  {
+    code: "A",
+    title: "SITE A • RUANG YUDISTIRA",
+    subtitle: "Gedung Utama Lantai 2 — area tengah-depan gedung utama.",
+    color: "#FF4655",
+    dotClass: "bg-[#FF4655]",
+    badgeClass: "border-[#FF4655] bg-[#FF4655] text-white",
+    positionClass: "top-[36%] left-[44%]",
+  },
+  {
+    code: "P",
+    title: "SPAWN • PARKIR DALAM SEKOLAH",
+    subtitle: "Area halaman/parkir sisi timur/kanan dalam gerbang.",
+    color: "#10B981",
+    dotClass: "bg-[#10B981]",
+    badgeClass: "border-[#10B981] bg-[#10B981] text-[#0F1923]",
+    positionClass: "top-[56%] left-[76%]",
+  },
+  {
+    code: "R",
+    title: "CHECKPOINT • MEJA REGISTRASI",
+    subtitle: "Teras lobi depan gedung utama sebelum naik ke Ruang Yudistira.",
+    color: "#00E5FF",
+    dotClass: "bg-[#00E5FF]",
+    badgeClass: "border-[#00E5FF] bg-[#00E5FF] text-[#0F1923]",
+    positionClass: "top-[62%] left-[48%]",
+  },
+];
+
 interface EventBriefingSectionProps {
   rundown?: RundownItem[];
   contactName?: string;
@@ -102,6 +144,11 @@ export function EventBriefingSection({
 
   // State sesi acara aktif untuk interaksi ketuk (tap) pada HP
   const [activeSessionIndex, setActiveSessionIndex] = useState<number | null>(null);
+
+  // State pin lokasi interaktif pada foto udara SMAN 1 Bantul
+  const [activePinCode, setActivePinCode] = useState<VenuePinCode>("A");
+  const activePin =
+    VENUE_PINS.find((pin) => pin.code === activePinCode) ?? VENUE_PINS[0];
 
   const cleanContactWhatsapp = contactWhatsapp.replace(/\D/g, "");
   const waUrl = `https://wa.me/${cleanContactWhatsapp}?text=${encodeURIComponent(
@@ -293,28 +340,95 @@ export function EventBriefingSection({
                   <div className="absolute bottom-3 left-3 pointer-events-none opacity-40">
                     <div className="w-8 h-8 border-b border-l border-[#00E5FF]" />
                   </div>
+
+                  {/* 3 Pin Taktis Interaktif di Atas Foto Udara */}
+                  {VENUE_PINS.map((pin) => {
+                    const isSelected = activePinCode === pin.code;
+                    return (
+                      <button
+                        key={pin.code}
+                        type="button"
+                        onClick={() => setActivePinCode(pin.code)}
+                        aria-label={`Pilih pin ${pin.code}: ${pin.title}`}
+                        aria-pressed={isSelected}
+                        className={`absolute ${pin.positionClass} -translate-x-1/2 -translate-y-1/2 z-10 min-w-[44px] min-h-[44px] flex items-center justify-center cursor-pointer group/pin focus:outline-hidden`}
+                      >
+                        <span className="relative flex items-center gap-1.5 px-2 py-1 bg-[#0F1923]/90 border border-white/25 backdrop-blur-xs shadow-lg transition-transform group-hover/pin:scale-105">
+                          <span className="relative flex h-2.5 w-2.5 shrink-0">
+                            <span
+                              className={`absolute inline-flex h-full w-full rounded-full opacity-75 animate-ping ${pin.dotClass}`}
+                            />
+                            <span
+                              className={`relative inline-flex rounded-full h-2.5 w-2.5 ${pin.dotClass}`}
+                            />
+                          </span>
+                          <span
+                            className={`font-mono font-bold text-[11px] leading-none px-1 py-0.5 border ${
+                              isSelected
+                                ? pin.badgeClass
+                                : "border-white/20 bg-white/10 text-white"
+                            }`}
+                          >
+                            {pin.code}
+                          </span>
+                        </span>
+                      </button>
+                    );
+                  })}
                 </div>
 
-                {/* Baris Strip Penanda Lokasi Tepat di Bawah Foto (Bebas dari Atas Gambar) */}
-                <div className="p-3.5 bg-[#14202C] border-t border-white/10 grid grid-cols-1 sm:grid-cols-3 gap-2.5">
-                  <div className="px-3 py-2 bg-[#0F1923] border border-[#FF4655]/60 flex items-center gap-2">
-                    <span className="w-2 h-2 rounded-full bg-[#FF4655] shrink-0" />
-                    <span className="font-condensed font-bold text-xs tracking-wider text-white truncate">
-                      SITE A • RUANG YUDISTIRA
-                    </span>
+                {/* Baris Pill Pemilih Cepat (A, P, R) & 1 Kotak Detail Aktif */}
+                <div className="p-3.5 bg-[#14202C] border-t border-white/10 space-y-2.5">
+                  <div className="flex items-center gap-2">
+                    {VENUE_PINS.map((pin) => {
+                      const isSelected = activePinCode === pin.code;
+                      return (
+                        <motion.button
+                          key={pin.code}
+                          type="button"
+                          whileTap={{ scale: 0.96 }}
+                          transition={{ type: "spring", stiffness: 420, damping: 28 }}
+                          onClick={() => setActivePinCode(pin.code)}
+                          className={`min-h-[44px] px-3.5 py-2 border font-mono font-bold text-xs uppercase tracking-wider inline-flex items-center gap-2 transition-colors cursor-pointer ${
+                            isSelected
+                              ? "bg-[#0F1923] border-white/50 text-white shadow-sm"
+                              : "bg-[#0F1923]/50 border-white/15 text-white/65 hover:text-white hover:border-white/30"
+                          }`}
+                        >
+                          <span
+                            className={`w-2 h-2 rounded-full shrink-0 ${pin.dotClass}`}
+                          />
+                          <span className="whitespace-nowrap">PIN {pin.code}</span>
+                        </motion.button>
+                      );
+                    })}
                   </div>
-                  <div className="px-3 py-2 bg-[#0F1923] border border-status-ok/60 flex items-center gap-2">
-                    <span className="w-2 h-2 rounded-full bg-status-ok shrink-0" />
-                    <span className="font-condensed font-bold text-xs tracking-wider text-white truncate">
-                      SPAWN • PARKIR DALAM SEKOLAH
-                    </span>
-                  </div>
-                  <div className="px-3 py-2 bg-[#0F1923] border border-[#00E5FF]/60 flex items-center gap-2">
-                    <span className="w-2 h-2 rounded-full bg-[#00E5FF] shrink-0" />
-                    <span className="font-condensed font-bold text-xs tracking-wider text-white truncate">
-                      CHECKPOINT • MEJA REGISTRASI
-                    </span>
-                  </div>
+
+                  <AnimatePresence mode="wait">
+                    <motion.div
+                      key={activePin.code}
+                      initial={{ opacity: 0, y: 4 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      exit={{ opacity: 0, y: -4 }}
+                      transition={{ duration: 0.16 }}
+                      className="p-3 bg-[#0F1923] border border-white/15 border-l-4 flex items-start gap-2.5"
+                      style={{ borderLeftColor: activePin.color }}
+                    >
+                      <span
+                        className={`font-mono font-bold text-xs px-1.5 py-0.5 shrink-0 ${activePin.badgeClass}`}
+                      >
+                        {activePin.code}
+                      </span>
+                      <div className="min-w-0 flex-1">
+                        <p className="font-condensed font-bold text-xs sm:text-sm tracking-wider text-white uppercase truncate">
+                          {activePin.title}
+                        </p>
+                        <p className="font-sans text-xs text-white/75 leading-snug mt-0.5">
+                          {activePin.subtitle}
+                        </p>
+                      </div>
+                    </motion.div>
+                  </AnimatePresence>
                 </div>
               </div>
 
@@ -359,14 +473,9 @@ export function EventBriefingSection({
                           <span className="relative w-2.5 h-2.5 rounded-full bg-[#00E5FF]/40 border border-[#00E5FF]" />
                         </div>
 
-                        <div className="space-y-1">
-                          <span className="font-condensed font-bold text-[11px] text-[#00E5FF] tracking-[0.16em] uppercase block">
-                            DENAH LOKASI
-                          </span>
-                          <span className="font-mono text-[9px] text-white/90 bg-[#0F1923]/90 border border-white/15 px-2 py-0.5 rounded-none block">
-                            DENAH LOKASI • SEGERA TERSEDIA
-                          </span>
-                        </div>
+                        <span className="font-mono text-[10px] text-white/90 bg-[#0F1923]/90 border border-white/15 px-2.5 py-1 rounded-none block">
+                          DENAH LOKASI • SEGERA TERSEDIA
+                        </span>
                       </div>
                     </div>
                   )}

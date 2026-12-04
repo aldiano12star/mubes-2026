@@ -5,10 +5,21 @@ export const PANITIA_COOKIE_NAME = "se_mubes_panitia_session";
 const SESSION_MAX_AGE = 60 * 60 * 24 * 7; // 7 hari dalam detik
 
 function getSecretKey(): Uint8Array {
-  const secret =
-    process.env.JWT_SECRET ||
-    "mubes-saba-exploit-valorant-default-dev-secret-32-chars-min";
-  return new TextEncoder().encode(secret);
+  const secret = process.env.JWT_SECRET?.trim();
+  if (process.env.NODE_ENV === "production") {
+    if (!secret || secret.length < 32) {
+      throw new Error(
+        "JWT_SECRET wajib dikonfigurasi di environment produksi dengan minimal 32 karakter."
+      );
+    }
+    return new TextEncoder().encode(secret);
+  }
+
+  return new TextEncoder().encode(
+    secret && secret.length >= 32
+      ? secret
+      : "mubes-saba-exploit-valorant-default-dev-secret-32-chars-min"
+  );
 }
 
 export interface PanitiaSession {

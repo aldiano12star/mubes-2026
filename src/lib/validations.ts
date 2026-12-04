@@ -60,6 +60,7 @@ export const publicRegistrationSchema = z.object({
     .optional()
     .default(""),
   isAnonymous: z.boolean().default(false),
+  website_url: z.string().optional().default(""),
 });
 
 export type PublicRegistrationInput = z.infer<typeof publicRegistrationSchema>;

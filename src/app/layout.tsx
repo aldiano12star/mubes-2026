@@ -39,11 +39,11 @@ const jetBrainsMono = JetBrains_Mono({
 
 export const metadata: Metadata = {
   metadataBase: new URL(process.env.NEXT_PUBLIC_APP_URL || "http://localhost:3000"),
-  title: "Mubes Saba ExploIT 2026 — Protocol: VALORANT",
+  title: "Mubes Saba ExploIT 2026 — SMA Negeri 1 Bantul",
   description:
     "Undangan Resmi Musyawarah Besar Saba ExploIT SMA Negeri 1 Bantul • Selasa, 29 Desember 2026 di Ruang Yudistira. Konfirmasi kehadiranmu & dapatkan E-Ticket QR via WhatsApp!",
   openGraph: {
-    title: "MUBES SABA EXPLOIT 2026 — PROTOCOL: VALORANT",
+    title: "Mubes Saba ExploIT 2026 — SMA Negeri 1 Bantul",
     description:
       "Selasa, 29 Desember 2026 • 09.00 WIB – Selesai • Ruang Yudistira, SMAN 1 Bantul. Klik untuk konfirmasi kehadiran & ambil E-Ticket!",
     type: "website",

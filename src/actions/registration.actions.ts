@@ -38,6 +38,14 @@ export async function registerParticipantAction(
 
   const data = parsed.data;
 
+  // 1b. Proteksi Honeypot Anti-Bot (tolak diam-diam jika field tersembunyi terisi)
+  if (data.website_url && data.website_url.trim().length > 0) {
+    return {
+      success: false,
+      error: "Permintaan tidak dapat diproses.",
+    };
+  }
+
   try {
     // 2. Cek status pembukaan registrasi dari EventSettings
     const settings = await prisma.eventSettings.findUnique({

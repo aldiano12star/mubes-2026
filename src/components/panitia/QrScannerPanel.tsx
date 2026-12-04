@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import type { Participant } from "@prisma/client";
 import { Html5Qrcode, type CameraDevice } from "html5-qrcode";
+import confetti from "canvas-confetti";
 import {
   Camera,
   CameraOff,
@@ -59,14 +60,15 @@ export function QrScannerPanel({
   // State Loading Toggle Status
   const [loadingField, setLoadingField] = useState<string | null>(null);
 
-  // Ref untuk scanner dan anti double-scan cooldown (3 detik)
+  // Ref untuk scanner, singleton AudioContext, dan anti double-scan cooldown (3 detik)
   const scannerRef = useRef<Html5Qrcode | null>(null);
+  const audioCtxRef = useRef<AudioContext | null>(null);
   const lastScannedRef = useRef<{ code: string; time: number }>({
     code: "",
     time: 0,
   });
 
-  // ── SENSORIK BEEP AUDIO & GETARAN ──
+  // ── SENSORIK BEEP AUDIO (SINGLETON) & GETARAN ──
   const playTacticalBeep = () => {
     try {
       const AudioCtx =
@@ -75,7 +77,15 @@ export function QrScannerPanel({
           .webkitAudioContext;
       if (!AudioCtx) return;
 
-      const ctx = new AudioCtx();
+      if (!audioCtxRef.current || audioCtxRef.current.state === "closed") {
+        audioCtxRef.current = new AudioCtx();
+      }
+
+      const ctx = audioCtxRef.current;
+      if (ctx.state === "suspended") {
+        void ctx.resume().catch(() => {});
+      }
+
       const osc = ctx.createOscillator();
       const gain = ctx.createGain();
 
@@ -138,14 +148,29 @@ export function QrScannerPanel({
       const res = await scanQrCheckInAction(raw);
       if (res.success) {
         toast.success(res.message);
+        if (res.message.includes("Check-in berhasil")) {
+          try {
+            confetti({
+              particleCount: 55,
+              spread: 65,
+              origin: { y: 0.65 },
+              colors: ["#FF4655", "#00E5FF", "#ECE8E1"],
+              disableForReducedMotion: true,
+            });
+          } catch {
+            // Abaikan jika canvas confetti tidak didukung
+          }
+        }
         onSelectParticipant(res.data);
         router.refresh();
       } else {
+        lastScannedRef.current = { code: "", time: 0 };
         toast.error(res.error);
       }
     } catch (err) {
+      lastScannedRef.current = { code: "", time: 0 };
       console.error("[Scanner Scan Error]:", err);
-      toast.error("Gagal memproses pemindaian.");
+      toast.error("Gagal memproses pemindaian. Silakan pindai ulang.");
     }
   };
 
