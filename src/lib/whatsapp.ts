@@ -98,6 +98,7 @@ export async function sendTicketWhatsapp(
     target: targetWhatsapp,
     message,
     countryCode: "62",
+    preview: "true",
   };
 
   // Hanya kirim properti "url" jika akun Fonnte mendukung pengiriman gambar

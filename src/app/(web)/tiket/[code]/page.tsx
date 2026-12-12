@@ -30,9 +30,53 @@ export async function generateMetadata({
   const { code } = await params;
   const normalizedCode = decodeURIComponent(code).trim().toUpperCase();
 
+  const participant = normalizedCode
+    ? await prisma.participant.findUnique({
+        where: { ticketCode: normalizedCode },
+      })
+    : null;
+
+  if (!participant) {
+    const fallbackTitle = `E-Ticket ${normalizedCode} — Mubes Saba ExploIT 2026`;
+    const fallbackDescription =
+      "Kartu E-Ticket Resmi Musyawarah Besar Saba ExploIT 2026 • Selasa, 29 Desember 2026 • SMA Negeri 1 Bantul (Ruang Yudistira).";
+
+    return {
+      title: fallbackTitle,
+      description: fallbackDescription,
+      openGraph: {
+        title: fallbackTitle,
+        description: fallbackDescription,
+        type: "website",
+        locale: "id_ID",
+        siteName: "Mubes Saba ExploIT 2026",
+      },
+      twitter: {
+        card: "summary_large_image",
+        title: fallbackTitle,
+        description: fallbackDescription,
+      },
+    };
+  }
+
+  const title = `E-Ticket ${participant.fullName} (${participant.ticketCode}) — Mubes Saba ExploIT 2026`;
+  const description = `Tiket Resmi Peserta • ${participant.generation} • ${participant.division} | Selasa, 29 Desember 2026 • SMA Negeri 1 Bantul (Ruang Yudistira)`;
+
   return {
-    title: `E-Ticket ${normalizedCode} — Mubes Saba ExploIT 2026`,
-    description: `Kartu E-Ticket Resmi Musyawarah Besar Saba ExploIT 2026 • Kode: ${normalizedCode} • Ruang Yudistira, SMAN 1 Bantul.`,
+    title,
+    description,
+    openGraph: {
+      title,
+      description,
+      type: "website",
+      locale: "id_ID",
+      siteName: "Mubes Saba ExploIT 2026",
+    },
+    twitter: {
+      card: "summary_large_image",
+      title,
+      description,
+    },
   };
 }
 
