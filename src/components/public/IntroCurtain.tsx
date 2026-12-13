@@ -49,7 +49,7 @@ export function IntroCurtain() {
               SABA EXPLOIT
             </h1>
             <p className="font-condensed text-sm sm:text-base tracking-[0.28em] font-semibold uppercase text-white/90 mt-1">
-              PROTOCOL: VALORANT • MUBES 2026
+              ONE VISION, TIMELESS MEMORIES • MUBES 2026
             </p>
           </motion.div>
         </motion.div>

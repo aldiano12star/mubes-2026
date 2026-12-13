@@ -37,8 +37,7 @@ export function composeTicketWhatsappMessage(
   appUrl: string
 ): string {
   return (
-    `*E-TICKET MUBES SABA EXPLOIT 2026*\n` +
-    `_PROTOCOL: VALORANT_\n\n` +
+    `*E-TICKET MUBES SABA EXPLOIT 2026*\n\n` +
     `Halo *${participant.fullName}*!\n` +
     `Konfirmasi kehadiranmu telah tercatat.\n\n` +
     `• *Kode Tiket:* ${participant.ticketCode}\n` +

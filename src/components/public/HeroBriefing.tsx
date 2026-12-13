@@ -8,6 +8,8 @@ import {
   useMotionValue,
   useSpring,
   useTransform,
+  useScroll,
+  useReducedMotion,
 } from "motion/react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
@@ -46,11 +48,20 @@ export function HeroBriefing({
   entryFeeNote = EVENT_DEFAULTS.entryFeeNote,
 }: HeroBriefingProps) {
   const heroRef = useRef<HTMLElement>(null);
+  const shouldReduceMotion = useReducedMotion();
   const [selectedSlug, setSelectedSlug] = useState<"jett" | "omen" | "phoenix">(
     "jett"
   );
+  const [scanKey, setScanKey] = useState(0);
   const [activeSkill, setActiveSkill] = useState<ValorantAbility | null>(null);
   const [agentImgError, setAgentImgError] = useState(false);
+
+  // Scroll-Frame Transition: mengecil halus (1 -> 0.965) saat melewati Hero
+  const { scrollYProgress } = useScroll({
+    target: heroRef,
+    offset: ["start start", "end start"],
+  });
+  const heroScale = useTransform(scrollYProgress, [0, 1], [1, 0.965]);
 
   const currentAgent: ValorantAgent =
     VALORANT_ROSTER.find((a) => a.slug === selectedSlug) || VALORANT_ROSTER[0];
@@ -145,12 +156,13 @@ export function HeroBriefing({
   };
 
   return (
-    <section
+    <motion.section
       id="hero-section"
       ref={heroRef}
+      style={shouldReduceMotion ? undefined : { scale: heroScale }}
       onMouseMove={handleMouseMove}
       onMouseLeave={handleMouseLeave}
-      className="relative overflow-hidden bg-[#0F1923] border-b border-edge/80 pt-8 pb-16 lg:pt-14 lg:pb-24 scroll-mt-20"
+      className="relative overflow-hidden bg-[#0F1923] border border-[#2A3B4C]/70 border-b-edge/80 pt-8 pb-16 lg:pt-14 lg:pb-24 scroll-mt-20 origin-top"
     >
       {/* ── LAYER 1: TEXTURE ASCENT SPLASH BACKGROUND ── */}
       <div className="absolute inset-0 pointer-events-none select-none overflow-hidden">
@@ -319,7 +331,28 @@ export function HeroBriefing({
           {/* ════ KOLOM KANAN: AGENT SELECT STAGE & 4-ABILITY KIT ════ */}
           <div className="lg:col-span-5 relative flex flex-col items-center">
             {/* Full Agent Character Portrait with Parallax & Free-bleed Stance */}
-            <div className="relative w-full h-[380px] sm:h-[480px] lg:h-[520px] flex items-center justify-center">
+            <div className="relative w-full h-[380px] sm:h-[480px] lg:h-[520px] flex items-center justify-center overflow-hidden">
+              {/* Holographic Scan-Line Sweep saat berganti Agent */}
+              {scanKey > 0 && !shouldReduceMotion && (
+                <motion.div
+                  key={`scan-${currentAgent.slug}-${scanKey}`}
+                  aria-hidden="true"
+                  initial={{ top: "0%", opacity: 0.95 }}
+                  animate={{ top: "100%", opacity: 0 }}
+                  transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
+                  className="pointer-events-none absolute inset-x-0 z-30 h-[2px]"
+                  style={{
+                    background:
+                      selectedSlug === "phoenix"
+                        ? "linear-gradient(90deg, transparent, #FF4655, #FFFFFF, #FF4655, transparent)"
+                        : "linear-gradient(90deg, transparent, #00E5FF, #FFFFFF, #00E5FF, transparent)",
+                    boxShadow:
+                      selectedSlug === "phoenix"
+                        ? "0 0 18px 3px rgba(255, 70, 85, 0.85)"
+                        : "0 0 18px 3px rgba(0, 229, 255, 0.85)",
+                  }}
+                />
+              )}
               <AnimatePresence mode="wait">
                 <motion.div
                   key={currentAgent.slug}
@@ -385,8 +418,12 @@ export function HeroBriefing({
                         whileTap={{ scale: 0.92 }}
                         transition={{ type: "spring", stiffness: 420, damping: 28 }}
                         onClick={() => {
-                          setSelectedSlug(agent.slug);
-                          setActiveSkill(null);
+                          if (selectedSlug !== agent.slug) {
+                            setSelectedSlug(agent.slug);
+                            setActiveSkill(null);
+                            setAgentImgError(false);
+                            setScanKey((prev) => prev + 1);
+                          }
                         }}
                         className={`min-h-[48px] min-w-[48px] relative rounded-xs transition-all flex items-center justify-center p-1 cursor-pointer ${
                           isSelected
@@ -497,6 +534,6 @@ export function HeroBriefing({
           </div>
         </div>
       </div>
-    </section>
+    </motion.section>
   );
 }

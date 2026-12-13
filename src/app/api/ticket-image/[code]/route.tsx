@@ -165,7 +165,7 @@ export async function GET(
             />
           </div>
 
-          {/* ── 1. TOP HEADER IDENTITAS MUBES & BADGE HTM ── */}
+          {/* ── 1. TOP HEADER: LOGO (KIRI) • EVENT PROTOCOL (TENGAH) • RADIANT PASS (KANAN) ── */}
           <div
             style={{
               display: "flex",
@@ -173,25 +173,25 @@ export async function GET(
               alignItems: "center",
               backgroundColor: "#111A24",
               borderBottom: "1px solid #243545",
-              padding: "24px 36px 20px 36px",
+              padding: "24px 32px 20px 32px",
               marginTop: "8px",
               zIndex: 20,
             }}
           >
-            {/* Logo & Identitas Mubes */}
+            {/* Kiri: Logo & Identitas Mubes */}
             <div
               style={{
                 display: "flex",
                 alignItems: "center",
-                gap: "16px",
+                gap: "14px",
               }}
             >
               {logoDataUrl ? (
                 <img
                   src={logoDataUrl}
                   alt="Logo Saba ExploIT"
-                  width={56}
-                  height={56}
+                  width={52}
+                  height={52}
                   style={{
                     display: "flex",
                     objectFit: "contain",
@@ -201,12 +201,12 @@ export async function GET(
                 <div
                   style={{
                     display: "flex",
-                    width: "56px",
-                    height: "56px",
+                    width: "52px",
+                    height: "52px",
                     backgroundColor: "#FF4655",
                     color: "#FFFFFF",
                     fontWeight: "bold",
-                    fontSize: "24px",
+                    fontSize: "22px",
                     alignItems: "center",
                     justifyContent: "center",
                     borderRadius: "6px",
@@ -224,7 +224,7 @@ export async function GET(
                 <div
                   style={{
                     display: "flex",
-                    fontSize: "24px",
+                    fontSize: "22px",
                     fontWeight: 900,
                     color: "#ECE8E1",
                     letterSpacing: "2px",
@@ -235,10 +235,10 @@ export async function GET(
                 <div
                   style={{
                     display: "flex",
-                    fontSize: "13px",
+                    fontSize: "11px",
                     color: "#FF4655",
                     fontWeight: "bold",
-                    letterSpacing: "2px",
+                    letterSpacing: "1.5px",
                     marginTop: "2px",
                   }}
                 >
@@ -247,65 +247,58 @@ export async function GET(
               </div>
             </div>
 
-            {/* Sisi Kanan: Level Badge & HTM Badge */}
+            {/* Tengah: Badge EVENT PROTOCOL // SABA EXPLOIT */}
             <div
               style={{
                 display: "flex",
                 alignItems: "center",
-                gap: "12px",
+                padding: "8px 14px",
+                backgroundColor: "#0F1923",
+                border: "1px solid #2A3B4C",
+                color: "#ECE8E1",
+                fontFamily: "monospace",
+                fontWeight: 800,
+                fontSize: "11px",
+                letterSpacing: "1.5px",
               }}
             >
-              <div
-                style={{
-                  display: "flex",
-                  alignItems: "center",
-                  padding: "8px 18px",
-                  backgroundColor: "#1A2634",
-                  border: "2px solid #00E5FF",
-                  borderRadius: "4px",
-                  color: "#00E5FF",
-                  fontWeight: 900,
-                  fontSize: "14px",
-                  letterSpacing: "2px",
-                }}
-              >
-                MUBES 26
-              </div>
+              EVENT PROTOCOL // SABA EXPLOIT
+            </div>
 
-              <div
-                style={{
-                  display: "flex",
-                  alignItems: "center",
-                  padding: "8px 18px",
-                  border: "1px solid rgba(0, 229, 255, 0.4)",
-                  backgroundColor: "rgba(0, 229, 255, 0.1)",
-                  color: "#00E5FF",
-                  fontWeight: 900,
-                  fontSize: "14px",
-                  letterSpacing: "1px",
-                }}
-              >
-                {entryFeeLabel.toUpperCase()} • {entryFeeAmount}
-              </div>
+            {/* Kanan: Badge HTM */}
+            <div
+              style={{
+                display: "flex",
+                alignItems: "center",
+                padding: "8px 16px",
+                border: "1px solid rgba(0, 229, 255, 0.5)",
+                backgroundColor: "rgba(0, 229, 255, 0.12)",
+                color: "#00E5FF",
+                fontFamily: "monospace",
+                fontWeight: 900,
+                fontSize: "13px",
+                letterSpacing: "1px",
+              }}
+            >
+              {entryFeeLabel.toUpperCase()} • {entryFeeAmount.toUpperCase()}
             </div>
           </div>
 
-          {/* ── 2. VALORANT TACTICAL BOARDING BANNER (UNIVERSAL — TANPA KARAKTER AGENT) ── */}
+          {/* ── 2. META SUB-HEADER ── */}
           <div
             style={{
               position: "relative",
               width: "100%",
-              height: "250px",
               display: "flex",
               flexDirection: "column",
               justifyContent: "center",
-              alignItems: "center",
               overflow: "hidden",
-              backgroundColor: "#0C1620",
+              backgroundColor: "#0D1620",
               borderBottom: "1px solid #243545",
+              padding: "20px 32px",
+              gap: "8px",
             }}
           >
-            {/* Background Map Ascent Splash dengan Opacity Halus */}
             {mapDataUrl && (
               <img
                 src={mapDataUrl}
@@ -317,399 +310,575 @@ export async function GET(
                   width: "100%",
                   height: "100%",
                   objectFit: "cover",
-                  opacity: 0.16,
+                  opacity: 0.12,
                 }}
               />
             )}
 
-            {/* Overlay Gradien Gelap Atas & Bawah */}
-            <div
-              style={{
-                position: "absolute",
-                top: 0,
-                left: 0,
-                right: 0,
-                bottom: 0,
-                backgroundImage:
-                  "linear-gradient(to bottom, rgba(12, 22, 32, 0.7) 0%, rgba(10, 17, 24, 0.85) 100%)",
-              }}
-            />
-
-            {/* Konten Tactical Pass Tengah */}
-            <div
-              style={{
-                display: "flex",
-                flexDirection: "column",
-                alignItems: "center",
-                justifyContent: "center",
-                zIndex: 10,
-                gap: "8px",
-              }}
-            >
-              <div
-                style={{
-                  display: "flex",
-                  alignItems: "center",
-                  gap: "8px",
-                }}
-              >
-                <div
-                  style={{
-                    width: "24px",
-                    height: "2px",
-                    backgroundColor: "#FF4655",
-                  }}
-                />
-                <span
-                  style={{
-                    fontSize: "13px",
-                    fontWeight: 900,
-                    letterSpacing: "3px",
-                    color: "#FF4655",
-                    fontFamily: "monospace",
-                  }}
-                >
-                  VALORANT TACTICAL BOARDING PASS
-                </span>
-                <div
-                  style={{
-                    width: "24px",
-                    height: "2px",
-                    backgroundColor: "#FF4655",
-                  }}
-                />
-              </div>
-
-              <div
-                style={{
-                  display: "flex",
-                  fontSize: "32px",
-                  fontWeight: 900,
-                  color: "#ECE8E1",
-                  letterSpacing: "4px",
-                  textTransform: "uppercase",
-                }}
-              >
-                OFFICIAL PASS HOLDER
-              </div>
-
-              <div
-                style={{
-                  display: "flex",
-                  alignItems: "center",
-                  gap: "10px",
-                  fontSize: "13px",
-                  fontWeight: "bold",
-                  color: "#8B97A4",
-                  letterSpacing: "2px",
-                }}
-              >
-                <span>SABA EXPLOIT</span>
-                <span>•</span>
-                <span>SMA NEGERI 1 BANTUL</span>
-                <span>•</span>
-                <span style={{ color: "#00E5FF" }}>GEN 1 S/D GEN 21</span>
-              </div>
-            </div>
-          </div>
-
-          {/* ── 3. CLASSIC VALORANT PLAYER NAMEPLATE & TITLE STRIP ── */}
-          <div
-            style={{
-              display: "flex",
-              flexDirection: "column",
-              width: "100%",
-              zIndex: 20,
-            }}
-          >
-            {/* Baris Nama (Nameplate Krem Bersih) */}
-            <div
-              style={{
-                display: "flex",
-                justifyContent: "center",
-                alignItems: "center",
-                width: "100%",
-                backgroundColor: "#ECE8E1",
-                padding: "18px 24px",
-                color: "#0F1923",
-                fontSize: "44px",
-                fontWeight: 900,
-                textTransform: "uppercase",
-                letterSpacing: "2px",
-                boxShadow: "0 4px 14px rgba(0,0,0,0.4)",
-              }}
-            >
-              {participant.fullName}
-            </div>
-
-            {/* Pita Gelar (Player Title Strip) */}
             <div
               style={{
                 display: "flex",
                 justifyContent: "space-between",
                 alignItems: "center",
                 width: "100%",
-                backgroundColor: "#16222F",
-                borderTop: "2px solid #FF4655",
-                borderBottom: "1px solid #243545",
-                padding: "14px 36px",
+                zIndex: 10,
               }}
             >
               <div
                 style={{
                   display: "flex",
-                  alignItems: "center",
-                  gap: "12px",
-                  fontSize: "19px",
+                  fontSize: "15px",
+                  fontWeight: 900,
+                  fontFamily: "monospace",
                   color: "#ECE8E1",
-                  fontWeight: "bold",
-                  letterSpacing: "1px",
+                  letterSpacing: "2px",
                 }}
               >
-                <span style={{ color: "#FF4655" }}>
-                  {participant.generation.toUpperCase()}
-                </span>
-                <span style={{ color: "#5C6977" }}>•</span>
-                <span>{participant.division.toUpperCase()}</span>
+                OFFICIAL EVENT ACCESS PASS // BOARDING PASS
+              </div>
+              <div
+                style={{
+                  display: "flex",
+                  fontSize: "12px",
+                  fontWeight: 800,
+                  fontFamily: "monospace",
+                  color: "#00E5FF",
+                  letterSpacing: "1.5px",
+                }}
+              >
+                LEVEL: 2026 • ACCESS: UNRESTRICTED
+              </div>
+            </div>
+
+            <div
+              style={{
+                display: "flex",
+                fontSize: "13px",
+                fontWeight: 700,
+                fontFamily: "monospace",
+                color: "#8B97A4",
+                letterSpacing: "1.5px",
+                zIndex: 10,
+              }}
+            >
+              [SABA EXPLOIT • SMA NEGERI 1 BANTUL • GEN 1 - GEN 21]
+            </div>
+          </div>
+
+          {/* ── 3. NAMEPLATE PLAYER & STATUS BAR ── */}
+          <div
+            style={{
+              display: "flex",
+              flexDirection: "column",
+              width: "100%",
+              padding: "24px 32px 12px 32px",
+              gap: "16px",
+              zIndex: 20,
+              boxSizing: "border-box",
+            }}
+          >
+            {/* Kotak Gelap dengan Bracket Bersudut Taktis */}
+            <div
+              style={{
+                position: "relative",
+                display: "flex",
+                flexDirection: "column",
+                backgroundColor: "#111A24",
+                border: "1px solid #243545",
+                padding: "16px",
+              }}
+            >
+              <div
+                style={{
+                  position: "absolute",
+                  top: 0,
+                  left: 0,
+                  width: "14px",
+                  height: "14px",
+                  borderTop: "3px solid #FF4655",
+                  borderLeft: "3px solid #FF4655",
+                  display: "flex",
+                }}
+              />
+              <div
+                style={{
+                  position: "absolute",
+                  top: 0,
+                  right: 0,
+                  width: "14px",
+                  height: "14px",
+                  borderTop: "3px solid #00E5FF",
+                  borderRight: "3px solid #00E5FF",
+                  display: "flex",
+                }}
+              />
+              <div
+                style={{
+                  position: "absolute",
+                  bottom: 0,
+                  left: 0,
+                  width: "14px",
+                  height: "14px",
+                  borderBottom: "3px solid #00E5FF",
+                  borderLeft: "3px solid #00E5FF",
+                  display: "flex",
+                }}
+              />
+              <div
+                style={{
+                  position: "absolute",
+                  bottom: 0,
+                  right: 0,
+                  width: "14px",
+                  height: "14px",
+                  borderBottom: "3px solid #FF4655",
+                  borderRight: "3px solid #FF4655",
+                  display: "flex",
+                }}
+              />
+
+              {/* Pelat Krem #ECE8E1 dengan Teks Hitam Tebal #0F1923 */}
+              <div
+                style={{
+                  display: "flex",
+                  justifyContent: "center",
+                  alignItems: "center",
+                  width: "100%",
+                  backgroundColor: "#ECE8E1",
+                  padding: "20px 24px",
+                  color: "#0F1923",
+                  fontSize: participant.fullName.length > 22 ? "34px" : "42px",
+                  fontWeight: 900,
+                  textTransform: "uppercase",
+                  letterSpacing: "2px",
+                  boxSizing: "border-box",
+                }}
+              >
+                {participant.fullName.toUpperCase()}
               </div>
 
-              {participant.isOnTheSpot && (
+              {/* Bar Bawah: Pita Merah #FF4655 */}
+              <div
+                style={{
+                  display: "flex",
+                  justifyContent: "space-between",
+                  alignItems: "center",
+                  width: "100%",
+                  backgroundColor: "#FF4655",
+                  padding: "12px 22px",
+                  boxSizing: "border-box",
+                }}
+              >
                 <div
                   style={{
                     display: "flex",
-                    padding: "6px 14px",
-                    backgroundColor: "#F59E0B",
-                    color: "#0F1923",
-                    fontSize: "13px",
+                    alignItems: "center",
+                    gap: "12px",
+                    fontSize: "18px",
+                    fontFamily: "monospace",
+                    color: "#FFFFFF",
                     fontWeight: 900,
-                    borderRadius: "4px",
                     letterSpacing: "1px",
                   }}
                 >
-                  ON-THE-SPOT
+                  <span>
+                    {participant.generation.toUpperCase()} • {participant.division.toUpperCase()}
+                  </span>
+                  {participant.isOnTheSpot && (
+                    <span
+                      style={{
+                        padding: "2px 8px",
+                        backgroundColor: "#0F1923",
+                        color: "#F59E0B",
+                        fontSize: "12px",
+                        fontWeight: 900,
+                      }}
+                    >
+                      OTS
+                    </span>
+                  )}
                 </div>
-              )}
+
+                <div
+                  style={{
+                    display: "flex",
+                    fontSize: "13px",
+                    fontFamily: "monospace",
+                    color: "#FFFFFF",
+                    fontWeight: 800,
+                    letterSpacing: "1.5px",
+                  }}
+                >
+                  DEPT: TECH / REG: ACTIVE
+                </div>
+              </div>
             </div>
 
-            {/* Status Bar (READY / VERIFIED) */}
+            {/* Status Bar Bercahaya dengan Ikon Checklist */}
             <div
               style={{
                 display: "flex",
                 justifyContent: "center",
                 alignItems: "center",
+                gap: "10px",
                 width: "100%",
                 padding: "14px 24px",
                 backgroundColor: participant.isCheckedIn
-                  ? "rgba(16, 185, 129, 0.15)"
-                  : "rgba(0, 229, 255, 0.12)",
-                borderBottom: participant.isCheckedIn
+                  ? "rgba(16, 185, 129, 0.16)"
+                  : "rgba(0, 229, 255, 0.14)",
+                border: participant.isCheckedIn
                   ? "2px solid #10B981"
                   : "2px solid #00E5FF",
-                color: participant.isCheckedIn ? "#10B981" : "#00E5FF",
-                fontSize: "16px",
+                color: participant.isCheckedIn ? "#34D399" : "#00E5FF",
+                fontSize: "17px",
                 fontWeight: 900,
-                letterSpacing: "3px",
+                letterSpacing: "2px",
                 fontFamily: "monospace",
+                boxSizing: "border-box",
               }}
             >
-              {participant.isCheckedIn
-                ? "TERVERIFIKASI HADIR (CHECKED IN)"
-                : "READY FOR CHECK-IN"}
+              <span>✓</span>
+              <span>
+                {participant.isCheckedIn
+                  ? "[ STATUS: VERIFIED • CHECKED IN ]"
+                  : "[ STATUS: READY FOR CHECK-IN ]"}
+              </span>
             </div>
           </div>
 
-          {/* ── 4. PERFORASI STUB TIKET DENGAN CUTOUTS KIRI & KANAN ── */}
+          {/* ── 4. TEAR PERFORATION ── */}
           <div
             style={{
-              position: "relative",
-              width: "100%",
               display: "flex",
-              alignItems: "center",
-              justifyContent: "center",
-              margin: "12px 0",
+              flexDirection: "column",
+              width: "100%",
+              gap: "10px",
             }}
           >
-            {/* Cutout Kiri */}
             <div
               style={{
-                position: "absolute",
-                left: "-16px",
-                width: "32px",
-                height: "32px",
-                borderRadius: "50%",
-                backgroundColor: "#0F1923",
-                borderRight: "2px solid #243545",
-              }}
-            />
-            {/* Garis Perforasi Putus-putus */}
-            <div
-              style={{
+                position: "relative",
                 width: "100%",
-                borderTop: "2px dashed #2A3B4C",
-                margin: "0 28px",
+                display: "flex",
+                alignItems: "center",
+                justifyContent: "center",
               }}
-            />
-            {/* Cutout Kanan */}
+            >
+              <div
+                style={{
+                  position: "absolute",
+                  left: "-16px",
+                  width: "32px",
+                  height: "32px",
+                  borderRadius: "50%",
+                  backgroundColor: "#0F1923",
+                  borderRight: "2px solid #243545",
+                }}
+              />
+              <div
+                style={{
+                  width: "100%",
+                  borderTop: "2px dashed #2A3B4C",
+                  margin: "0 28px",
+                }}
+              />
+              <div
+                style={{
+                  position: "absolute",
+                  right: "-16px",
+                  width: "32px",
+                  height: "32px",
+                  borderRadius: "50%",
+                  backgroundColor: "#0F1923",
+                  borderLeft: "2px solid #243545",
+                }}
+              />
+            </div>
+
             <div
               style={{
-                position: "absolute",
-                right: "-16px",
-                width: "32px",
-                height: "32px",
-                borderRadius: "50%",
-                backgroundColor: "#0F1923",
-                borderLeft: "2px solid #243545",
+                display: "flex",
+                justifyContent: "space-between",
+                alignItems: "center",
+                padding: "0 32px",
+                fontFamily: "monospace",
+                fontSize: "12px",
+                fontWeight: 700,
+                letterSpacing: "1.5px",
               }}
-            />
+            >
+              <span style={{ color: "#8B97A4" }}>
+                TICKET STUB // TEAR ALONG PERFORATION
+              </span>
+              <span style={{ color: "#00E5FF" }}>
+                TICKET ID: {participant.ticketCode}
+              </span>
+            </div>
           </div>
 
-          {/* ── 5. QR VERIFICATION DOCK (SOLID WHITE #FFFFFF) ── */}
+          {/* ── 5. QR VERIFICATION DOCK DENGAN CROSSHAIR BRACKET & PANAH TAKTIS ── */}
           <div
             style={{
               display: "flex",
               flexDirection: "column",
               alignItems: "center",
               justifyContent: "center",
-              padding: "16px 36px",
+              padding: "16px 32px",
             }}
           >
             <div
               style={{
+                position: "relative",
                 display: "flex",
                 flexDirection: "column",
                 alignItems: "center",
                 justifyContent: "center",
-                backgroundColor: "#FFFFFF",
-                borderRadius: "20px",
-                padding: "24px 32px",
-                boxShadow: "0 16px 36px rgba(0, 0, 0, 0.5)",
-                border: "3px solid #ECE8E1",
+                backgroundColor: "#0F1923",
+                border: "1px solid #243545",
+                padding: "20px 32px 24px 32px",
               }}
             >
-              {/* Gambar QR Code 280 × 280 px */}
-              <img
-                src={qrDataUrl}
-                alt={`QR Code ${participant.ticketCode}`}
-                width={280}
-                height={280}
+              {/* Crosshair Bracket 4 Penjuru */}
+              <div
                 style={{
+                  position: "absolute",
+                  top: "8px",
+                  left: "8px",
+                  width: "16px",
+                  height: "16px",
+                  borderTop: "3px solid #00E5FF",
+                  borderLeft: "3px solid #00E5FF",
+                  display: "flex",
+                }}
+              />
+              <div
+                style={{
+                  position: "absolute",
+                  top: "8px",
+                  right: "8px",
+                  width: "16px",
+                  height: "16px",
+                  borderTop: "3px solid #FF4655",
+                  borderRight: "3px solid #FF4655",
+                  display: "flex",
+                }}
+              />
+              <div
+                style={{
+                  position: "absolute",
+                  bottom: "8px",
+                  left: "8px",
+                  width: "16px",
+                  height: "16px",
+                  borderBottom: "3px solid #FF4655",
+                  borderLeft: "3px solid #FF4655",
+                  display: "flex",
+                }}
+              />
+              <div
+                style={{
+                  position: "absolute",
+                  bottom: "8px",
+                  right: "8px",
+                  width: "16px",
+                  height: "16px",
+                  borderBottom: "3px solid #00E5FF",
+                  borderRight: "3px solid #00E5FF",
                   display: "flex",
                 }}
               />
 
-              {/* Kode Tiket Monospace Besar */}
+              {/* Pola Panah Taktis */}
               <div
                 style={{
                   display: "flex",
-                  fontSize: "40px",
-                  fontWeight: 900,
+                  justifyContent: "space-between",
+                  alignItems: "center",
+                  width: "340px",
+                  marginBottom: "14px",
                   fontFamily: "monospace",
-                  color: "#0F1923",
-                  letterSpacing: "4px",
-                  marginTop: "8px",
+                  fontSize: "12px",
+                  fontWeight: 900,
+                  letterSpacing: "3px",
                 }}
               >
-                {participant.ticketCode}
+                <span style={{ color: "#FF4655" }}>&lt;&lt;&lt;</span>
+                <span style={{ color: "#00E5FF" }}>VERIFICATION DOCK</span>
+                <span style={{ color: "#FF4655" }}>&gt;&gt;&gt;</span>
               </div>
 
-              {/* Petunjuk Operasional Meja Registrasi */}
               <div
                 style={{
                   display: "flex",
-                  fontSize: "12px",
-                  fontWeight: "bold",
-                  color: "#5C6977",
-                  letterSpacing: "2px",
-                  marginTop: "4px",
+                  flexDirection: "column",
+                  alignItems: "center",
+                  justifyContent: "center",
+                  backgroundColor: "#FFFFFF",
+                  borderRadius: "16px",
+                  padding: "22px 28px",
+                  border: "3px solid #ECE8E1",
                 }}
               >
-                TUNJUKKAN PADA MEJA REGISTRASI RUANG YUDISTIRA
+                <img
+                  src={qrDataUrl}
+                  alt={`QR Code ${participant.ticketCode}`}
+                  width={260}
+                  height={260}
+                  style={{
+                    display: "flex",
+                  }}
+                />
+
+                <div
+                  style={{
+                    display: "flex",
+                    fontSize: "38px",
+                    fontWeight: 900,
+                    fontFamily: "monospace",
+                    color: "#0F1923",
+                    letterSpacing: "4px",
+                    marginTop: "8px",
+                  }}
+                >
+                  {participant.ticketCode}
+                </div>
+
+                <div
+                  style={{
+                    display: "flex",
+                    fontSize: "12px",
+                    fontWeight: "bold",
+                    color: "#3F3F46",
+                    letterSpacing: "1.5px",
+                    marginTop: "4px",
+                  }}
+                >
+                  TUNJUKKAN PADA MEJA REGISTRASI RUANG YUDISTIRA
+                </div>
+
+                <div
+                  style={{
+                    display: "flex",
+                    fontSize: "12px",
+                    fontFamily: "monospace",
+                    fontWeight: 900,
+                    color: "#FF4655",
+                    letterSpacing: "2px",
+                    marginTop: "6px",
+                  }}
+                >
+                  [ SCAN TO VERIFY ENTRY ]
+                </div>
               </div>
             </div>
           </div>
 
-          {/* ── 6. FOOTER INFORMASI ACARA SESUAI NOTULENSI ── */}
+          {/* ── 6. FOOTER TICKET (2 KOLOM + BARIS PENUTUP) ── */}
           <div
             style={{
               display: "flex",
-              justifyContent: "space-between",
-              alignItems: "flex-end",
+              flexDirection: "column",
               backgroundColor: "#111A24",
               borderTop: "1px solid #243545",
-              padding: "22px 36px",
+              padding: "20px 32px",
+              gap: "14px",
             }}
           >
-            {/* Waktu & Lokasi Resmi */}
             <div
               style={{
                 display: "flex",
-                flexDirection: "column",
-                gap: "4px",
+                justifyContent: "space-between",
+                alignItems: "flex-start",
+                gap: "24px",
+                width: "100%",
               }}
             >
               <div
                 style={{
                   display: "flex",
-                  fontSize: "16px",
-                  fontWeight: "bold",
-                  color: "#ECE8E1",
+                  flexDirection: "column",
+                  flex: 1,
+                  gap: "4px",
                 }}
               >
-                {eventDateDisplay} • {eventTimeDisplay}
+                <div
+                  style={{
+                    display: "flex",
+                    fontSize: "11px",
+                    fontFamily: "monospace",
+                    fontWeight: 800,
+                    color: "#FF4655",
+                    letterSpacing: "1.5px",
+                  }}
+                >
+                  WAKTU PELAKSANAAN
+                </div>
+                <div
+                  style={{
+                    display: "flex",
+                    fontSize: "14px",
+                    fontFamily: "monospace",
+                    fontWeight: "bold",
+                    color: "#ECE8E1",
+                  }}
+                >
+                  {eventDateDisplay.toUpperCase()} • {eventTimeDisplay.toUpperCase()}
+                </div>
               </div>
+
               <div
                 style={{
                   display: "flex",
-                  fontSize: "14px",
-                  color: "#00E5FF",
-                  fontWeight: "bold",
+                  flexDirection: "column",
+                  flex: 1.3,
+                  alignItems: "flex-end",
+                  gap: "4px",
                 }}
               >
-                {eventLocation}
-              </div>
-              <div
-                style={{
-                  display: "flex",
-                  fontSize: "12px",
-                  color: "#8B97A4",
-                }}
-              >
-                Jl. KHA Wakhid Hasyim 99, Bantul
+                <div
+                  style={{
+                    display: "flex",
+                    fontSize: "11px",
+                    fontFamily: "monospace",
+                    fontWeight: 800,
+                    color: "#00E5FF",
+                    letterSpacing: "1.5px",
+                  }}
+                >
+                  LOKASI ACARA
+                </div>
+                <div
+                  style={{
+                    display: "flex",
+                    fontSize: "13px",
+                    fontFamily: "monospace",
+                    fontWeight: "bold",
+                    color: "#ECE8E1",
+                    textAlign: "right",
+                  }}
+                >
+                  SMA NEGERI 1 BANTUL • RUANG YUDISTIRA (LANTAI 2) • JL. KHA WAKHID HASYIM 99, BANTUL
+                </div>
               </div>
             </div>
 
-            {/* Subtema & Protocol */}
             <div
               style={{
                 display: "flex",
-                flexDirection: "column",
-                alignItems: "flex-end",
-                gap: "4px",
+                justifyContent: "space-between",
+                alignItems: "center",
+                borderTop: "1px solid #243545",
+                paddingTop: "12px",
+                fontFamily: "monospace",
+                fontSize: "11px",
               }}
             >
-              <div
-                style={{
-                  display: "flex",
-                  fontSize: "12px",
-                  fontFamily: "monospace",
-                  color: "#5C6977",
-                  letterSpacing: "1px",
-                }}
-              >
-                SABA EXPLOIT • SECURITY VERIFIED
-              </div>
-              <div
-                style={{
-                  display: "flex",
-                  fontSize: "13px",
-                  fontFamily: "monospace",
-                  color: "#FF4655",
-                  fontWeight: "bold",
-                  letterSpacing: "1px",
-                }}
-              >
-                PROTOCOL: VALORANT
-              </div>
+              <span style={{ color: "#8B97A4", fontWeight: 700 }}>
+                SABA EXPLOIT ALUMNI &amp; ACTIVE MEMBERS CONVENTION
+              </span>
+              <span style={{ color: "#00E5FF", fontWeight: 900, letterSpacing: "1.5px" }}>
+                TACTICAL ACCESS PASS v2026
+              </span>
             </div>
           </div>
         </div>

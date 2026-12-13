@@ -43,11 +43,11 @@ export const metadata: Metadata = {
   ),
   title: "Mubes Saba ExploIT 2026 — SMA Negeri 1 Bantul",
   description:
-    "Undangan Resmi Musyawarah Besar Saba ExploIT SMA Negeri 1 Bantul • Selasa, 29 Desember 2026 di Ruang Yudistira. Konfirmasi kehadiranmu & dapatkan E-Ticket QR via WhatsApp!",
+    "Undangan Resmi Musyawarah Besar Saba ExploIT SMA Negeri 1 Bantul • Senin, 28 Desember 2026 di Ruang Yudistira. Konfirmasi kehadiranmu & dapatkan E-Ticket QR via WhatsApp!",
   openGraph: {
     title: "Mubes Saba ExploIT 2026 — One Vision, Timeless Memories",
     description:
-      "Selasa, 29 Desember 2026 • 09.00 WIB – Selesai • Ruang Yudistira, SMA Negeri 1 Bantul. Konfirmasi kehadiranmu & dapatkan E-Ticket QR resmi!",
+      "Senin, 28 Desember 2026 • 09.00 WIB – Selesai • Ruang Yudistira, SMA Negeri 1 Bantul. Konfirmasi kehadiranmu & dapatkan E-Ticket QR resmi!",
     type: "website",
     locale: "id_ID",
     siteName: "Mubes Saba ExploIT 2026",
@@ -56,7 +56,7 @@ export const metadata: Metadata = {
     card: "summary_large_image",
     title: "Mubes Saba ExploIT 2026 — One Vision, Timeless Memories",
     description:
-      "Selasa, 29 Desember 2026 • 09.00 WIB – Selesai • Ruang Yudistira, SMA Negeri 1 Bantul. Konfirmasi kehadiranmu & dapatkan E-Ticket QR resmi!",
+      "Senin, 28 Desember 2026 • 09.00 WIB – Selesai • Ruang Yudistira, SMA Negeri 1 Bantul. Konfirmasi kehadiranmu & dapatkan E-Ticket QR resmi!",
   },
 };
 

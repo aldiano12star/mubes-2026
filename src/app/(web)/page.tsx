@@ -15,6 +15,7 @@ import {
   WallOfMessages,
   type PublicMessageItem,
 } from "@/components/public/WallOfMessages";
+import { HumasContactCard } from "@/components/public/HumasContactCard";
 
 export const dynamic = "force-dynamic";
 export const revalidate = 0;
@@ -133,6 +134,19 @@ export default async function PublicHomePage() {
 
         {/* ── SEKSI 4: CROSS-GEN TACTICAL COMMS (WALL OF MESSAGES) ── */}
         <WallOfMessages messages={validMessages} />
+
+        {/* ── NARAHUBUNG HUMAS (MOBILE ONLY: TEPAT DI ATAS FOOTER) ── */}
+        <section
+          aria-label="Narahubung Humas"
+          className="lg:hidden max-w-2xl mx-auto w-full px-4 sm:px-6 pb-10"
+        >
+          <HumasContactCard
+            contactName={settings?.contactName ?? EVENT_DEFAULTS.contactName}
+            contactWhatsapp={
+              settings?.contactWhatsapp ?? EVENT_DEFAULTS.contactWhatsapp
+            }
+          />
+        </section>
       </div>
 
       {/* ── MOBILE STICKY BOTTOM CTA ── */}

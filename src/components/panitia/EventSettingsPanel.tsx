@@ -287,7 +287,7 @@ export function EventSettingsPanel({
               required
               value={eventDateDisplay}
               onChange={(e) => setEventDateDisplay(e.target.value)}
-              placeholder="Selasa, 29 Desember 2026"
+              placeholder="Senin, 28 Desember 2026"
               className="w-full min-h-[44px] px-3.5 py-2 bg-zinc-950 border border-zinc-800 rounded-lg hover:border-zinc-700 focus:border-rose-500 focus:outline-hidden text-zinc-100 text-xs transition-colors"
             />
           </div>
@@ -316,7 +316,7 @@ export function EventSettingsPanel({
               required
               value={eventDateIso}
               onChange={(e) => setEventDateIso(e.target.value)}
-              placeholder="2026-12-29T09:00:00+07:00"
+              placeholder="2026-12-28T09:00:00+07:00"
               className="w-full min-h-[44px] px-3.5 py-2 bg-zinc-950 border border-zinc-800 rounded-lg hover:border-zinc-700 focus:border-rose-500 focus:outline-hidden text-zinc-100 font-mono text-xs transition-colors"
             />
           </div>

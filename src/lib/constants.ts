@@ -78,14 +78,14 @@ export function formatTicketCode(sequence: number): string {
 export const EVENT_DEFAULTS = {
   eventTitle: "MUBES SABA EXPLOIT",
   eventSubtitle: "ONE VISION, TIMELESS MEMORIES",
-  eventDateIso: "2026-12-29T09:00:00+07:00",
-  eventDateDisplay: "Selasa, 29 Desember 2026",
+  eventDateIso: "2026-12-28T09:00:00+07:00",
+  eventDateDisplay: "Senin, 28 Desember 2026",
   eventTimeDisplay: "09.00 WIB – Selesai",
   eventLocation: "SMA Negeri 1 Bantul (Ruang Yudistira)",
   venueAddress: "Jl. KHA Wakhid Hasyim 99, Bantul",
   entryFeeLabel: "RADIANT PASS",
   entryFeeAmount: "Rp 20.000",
   entryFeeNote: "HTM Peserta • Termasuk Konsumsi & Merchandise",
-  contactName: "Humas Saba ExploIT",
+  contactName: "Isyana Latifah",
   contactWhatsapp: "6281234567890",
 } as const;

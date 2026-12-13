@@ -1,5 +1,6 @@
 import { ImageResponse } from "next/og";
-import { getSabaLogoDataUri } from "@/lib/og";
+import sharp from "sharp";
+import { getSabaLogoDataUri, getAscentMapDataUri } from "@/lib/og";
 
 export const alt =
   "Musyawarah Besar Saba ExploIT 2026 — One Vision, Timeless Memories";
@@ -9,10 +10,11 @@ export const size = {
 };
 export const contentType = "image/png";
 
-export default function OpenGraphImage() {
+export default async function OpenGraphImage() {
   const logoDataUri = getSabaLogoDataUri();
+  const mapDataUri = getAscentMapDataUri();
 
-  return new ImageResponse(
+  const imageResponse = new ImageResponse(
     (
       <div
         style={{
@@ -22,9 +24,6 @@ export default function OpenGraphImage() {
           flexDirection: "column",
           justifyContent: "space-between",
           backgroundColor: "#0F1923",
-          backgroundImage:
-            "linear-gradient(to right, rgba(236, 232, 225, 0.04) 1px, transparent 1px), linear-gradient(to bottom, rgba(236, 232, 225, 0.04) 1px, transparent 1px)",
-          backgroundSize: "40px 40px",
           padding: "44px 56px",
           position: "relative",
           fontFamily: "sans-serif",
@@ -32,6 +31,66 @@ export default function OpenGraphImage() {
           overflow: "hidden",
         }}
       >
+        {/* Background Peta Taktis Ascent */}
+        {mapDataUri && (
+          <img
+            src={mapDataUri}
+            alt=""
+            style={{
+              position: "absolute",
+              top: 0,
+              left: 0,
+              width: "1200px",
+              height: "630px",
+              objectFit: "cover",
+            }}
+          />
+        )}
+
+        {/* Lapisan Gelap Pekat + Grid Taktis Halus */}
+        <div
+          style={{
+            position: "absolute",
+            top: 0,
+            left: 0,
+            right: 0,
+            bottom: 0,
+            backgroundColor: "rgba(15, 25, 35, 0.84)",
+            backgroundImage:
+              "linear-gradient(to right, rgba(236, 232, 225, 0.04) 1px, transparent 1px), linear-gradient(to bottom, rgba(236, 232, 225, 0.04) 1px, transparent 1px)",
+            backgroundSize: "40px 40px",
+            display: "flex",
+          }}
+        />
+
+        {/* Pendar Cahaya Merah (#FF4655) Sudut Kiri Atas */}
+        <div
+          style={{
+            position: "absolute",
+            top: "-140px",
+            left: "-120px",
+            width: "520px",
+            height: "520px",
+            backgroundImage:
+              "radial-gradient(circle, rgba(255, 70, 85, 0.34) 0%, rgba(255, 70, 85, 0) 70%)",
+            display: "flex",
+          }}
+        />
+
+        {/* Pendar Cahaya Cyan (#00E5FF) Sudut Kanan Bawah */}
+        <div
+          style={{
+            position: "absolute",
+            bottom: "-160px",
+            right: "-120px",
+            width: "560px",
+            height: "560px",
+            backgroundImage:
+              "radial-gradient(circle, rgba(0, 229, 255, 0.28) 0%, rgba(0, 229, 255, 0) 70%)",
+            display: "flex",
+          }}
+        />
+
         {/* Garis Aksen Ganda Atas (Merah #FF4655 & Cyan #00E5FF) */}
         <div
           style={{
@@ -109,13 +168,14 @@ export default function OpenGraphImage() {
           }}
         />
 
-        {/* Header Bar: Logo Resmi + Protocol Tag */}
+        {/* Header Bar: Logo Resmi + Badge Sekolah */}
         <div
           style={{
             display: "flex",
             alignItems: "center",
             justifyContent: "space-between",
             width: "100%",
+            position: "relative",
           }}
         >
           <div
@@ -163,8 +223,8 @@ export default function OpenGraphImage() {
               <div
                 style={{
                   display: "flex",
-                  fontSize: "20px",
-                  fontWeight: 800,
+                  fontSize: "22px",
+                  fontWeight: 900,
                   color: "#ECE8E1",
                   letterSpacing: "3px",
                 }}
@@ -176,11 +236,12 @@ export default function OpenGraphImage() {
                   display: "flex",
                   fontSize: "13px",
                   fontWeight: 700,
-                  color: "#8B97A4",
+                  color: "#00E5FF",
                   letterSpacing: "2px",
+                  fontFamily: "monospace",
                 }}
               >
-                SMA NEGERI 1 BANTUL • @SABAEXPLOIT
+                ORGANISASI TEKNOLOGI INFORMASI
               </div>
             </div>
           </div>
@@ -189,18 +250,17 @@ export default function OpenGraphImage() {
             style={{
               display: "flex",
               alignItems: "center",
-              gap: "10px",
               padding: "10px 20px",
-              backgroundColor: "rgba(255, 70, 85, 0.14)",
+              backgroundColor: "rgba(255, 70, 85, 0.16)",
               border: "1px solid #FF4655",
-              color: "#FF4655",
+              color: "#ECE8E1",
               fontSize: "14px",
               fontWeight: 900,
-              letterSpacing: "3px",
+              letterSpacing: "2px",
               fontFamily: "monospace",
             }}
           >
-            PROTOCOL: VALORANT
+            SMA NEGERI 1 BANTUL • @SABAEXPLOIT
           </div>
         </div>
 
@@ -211,6 +271,7 @@ export default function OpenGraphImage() {
             flexDirection: "column",
             gap: "14px",
             marginTop: "8px",
+            position: "relative",
           }}
         >
           <div
@@ -284,6 +345,7 @@ export default function OpenGraphImage() {
             display: "flex",
             gap: "20px",
             width: "100%",
+            position: "relative",
           }}
         >
           {/* Box 1: Tanggal */}
@@ -292,7 +354,7 @@ export default function OpenGraphImage() {
               display: "flex",
               flexDirection: "column",
               flex: 1,
-              backgroundColor: "#14202C",
+              backgroundColor: "rgba(20, 32, 44, 0.92)",
               border: "1px solid #2A3B4C",
               borderTop: "3px solid #FF4655",
               padding: "18px 22px",
@@ -319,7 +381,7 @@ export default function OpenGraphImage() {
                 color: "#ECE8E1",
               }}
             >
-              Selasa, 29 Desember 2026 • 09.00 WIB
+              Senin, 28 Desember 2026 • 09.00 WIB
             </div>
           </div>
 
@@ -329,7 +391,7 @@ export default function OpenGraphImage() {
               display: "flex",
               flexDirection: "column",
               flex: 1,
-              backgroundColor: "#14202C",
+              backgroundColor: "rgba(20, 32, 44, 0.92)",
               border: "1px solid #2A3B4C",
               borderTop: "3px solid #00E5FF",
               padding: "18px 22px",
@@ -366,7 +428,7 @@ export default function OpenGraphImage() {
               display: "flex",
               flexDirection: "column",
               flex: 1,
-              backgroundColor: "#14202C",
+              backgroundColor: "rgba(20, 32, 44, 0.92)",
               border: "1px solid #2A3B4C",
               borderTop: "3px solid #ECE8E1",
               padding: "18px 22px",
@@ -403,4 +465,16 @@ export default function OpenGraphImage() {
       ...size,
     }
   );
+
+  const rawBuffer = Buffer.from(await imageResponse.arrayBuffer());
+  const optimizedBuffer = await sharp(rawBuffer)
+    .png({ palette: true, quality: 82, compressionLevel: 9 })
+    .toBuffer();
+
+  return new Response(new Uint8Array(optimizedBuffer), {
+    headers: {
+      "Content-Type": "image/png",
+      "Cache-Control": "public, max-age=31536000, immutable",
+    },
+  });
 }

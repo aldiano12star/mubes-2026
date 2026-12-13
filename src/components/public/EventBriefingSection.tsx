@@ -16,6 +16,7 @@ import { motion, AnimatePresence } from "motion/react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { EVENT_DEFAULTS } from "@/lib/constants";
+import { HumasContactCard } from "@/components/public/HumasContactCard";
 
 export interface RundownItem {
   time: string;
@@ -150,11 +151,6 @@ export function EventBriefingSection({
   const activePin =
     VENUE_PINS.find((pin) => pin.code === activePinCode) ?? VENUE_PINS[0];
 
-  const cleanContactWhatsapp = contactWhatsapp.replace(/\D/g, "");
-  const waUrl = `https://wa.me/${cleanContactWhatsapp}?text=${encodeURIComponent(
-    "Halo Humas Saba ExploIT, saya ingin bertanya terkait acara Musyawarah Besar (Mubes) 2026..."
-  )}`;
-
   useEffect(() => {
     if (typeof window === "undefined") return;
     gsap.registerPlugin(ScrollTrigger);
@@ -222,8 +218,8 @@ export function EventBriefingSection({
     return () => ctx.revert();
   }, []);
 
-  const baseRundown = rundown.slice(0, 6);
-  const extraRundown = rundown.slice(6);
+  const baseRundown = rundown.slice(0, 5);
+  const extraRundown = rundown.slice(5);
   const hiddenCount = extraRundown.length;
 
   const renderRundownRow = (item: RundownItem, idx: number) => {
@@ -548,7 +544,7 @@ export function EventBriefingSection({
                     className="overflow-hidden divide-y divide-[#0F1923]/15"
                   >
                     {extraRundown.map((item, idx) =>
-                      renderRundownRow(item, idx + 6)
+                      renderRundownRow(item, idx + 5)
                     )}
                   </motion.div>
                 )}
@@ -556,7 +552,7 @@ export function EventBriefingSection({
             </div>
 
             {/* Tombol Buka/Tutup Rundown Panjang */}
-            {rundown.length > 6 && (
+            {rundown.length > 5 && (
               <div className="pt-2 flex justify-center">
                 <motion.button
                   type="button"
@@ -581,64 +577,12 @@ export function EventBriefingSection({
             )}
           </div>
 
-          {/* Kolom Kanan: Sticky Humas Card */}
-          <div className="lg:col-span-4 sticky top-24">
-            <div className="relative border-2 border-[#0F1923] bg-[#0F1923] text-[#ECE8E1] valo-chamfer p-6 sm:p-7 space-y-5 overflow-hidden shadow-2xl">
-              <div className="absolute -right-12 -bottom-8 w-64 h-32 opacity-10 pointer-events-none select-none">
-                <Image
-                  src="/images/valorant/weapon-vandal.png"
-                  alt=""
-                  fill
-                  sizes="250px"
-                  className="object-contain filter invert"
-                />
-              </div>
-
-              {/* Card Header */}
-              <div className="flex items-center gap-2 border-b border-white/10 pb-3">
-                <MessageSquare className="h-5 w-5 text-[#FF4655]" />
-                <h3 className="font-display font-bold uppercase text-lg text-white tracking-wide">
-                  NARAHUBUNG HUMAS
-                </h3>
-              </div>
-
-              <p className="font-sans text-xs text-white/70 leading-relaxed">
-                Memerlukan informasi lebih lanjut mengenai jadwal atau koordinasi kedatangan? Hubungi koordinator Humas Saba ExploIT:
-              </p>
-
-              {/* Contact Information Box */}
-              <div className="p-4 bg-[#14202C] border border-white/10 space-y-1.5">
-                <span className="font-condensed font-bold text-[10px] tracking-[0.2em] text-[#FF4655] uppercase block">
-                  KOORDINATOR HUMAS
-                </span>
-                <p className="font-display font-bold uppercase text-base sm:text-lg text-white tracking-wide">
-                  {contactName}
-                </p>
-                <p className="font-mono text-xs text-white/80 tabular-nums">
-                  +{cleanContactWhatsapp}
-                </p>
-              </div>
-
-              {/* Action Button for WhatsApp */}
-              <motion.a
-                href={waUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                whileTap={{ scale: 0.98 }}
-                transition={{ type: "spring", stiffness: 420, damping: 28 }}
-                className="riot-btn-frame w-full min-h-[48px]"
-              >
-                <span className="riot-btn-inner flex items-center justify-center gap-2">
-                  <MessageSquare className="h-4 w-4 shrink-0" />
-                  <span>HUBUNGI VIA WHATSAPP</span>
-                  <ChevronRight className="h-4 w-4 shrink-0" />
-                </span>
-              </motion.a>
-
-              <div className="p-3 bg-[#0F1923] border border-white/10 text-[11px] text-white/50 leading-tight font-sans">
-                Layanan informasi aktif setiap hari pukul 08.00 – 21.00 WIB.
-              </div>
-            </div>
+          {/* Kolom Kanan: Sticky Humas Card (Desktop Only) */}
+          <div className="hidden lg:block lg:col-span-4 sticky top-24">
+            <HumasContactCard
+              contactName={contactName}
+              contactWhatsapp={contactWhatsapp}
+            />
           </div>
         </div>
       </div>

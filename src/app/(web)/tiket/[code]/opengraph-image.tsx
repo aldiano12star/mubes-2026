@@ -82,7 +82,7 @@ function renderFallbackCard(logoDataUri: string | null) {
                 letterSpacing: "3px",
               }}
             >
-              SABA EXPLOIT • PROTOCOL: VALORANT
+              SABA EXPLOIT • SMA NEGERI 1 BANTUL
             </div>
             <div
               style={{
@@ -136,7 +136,7 @@ function renderFallbackCard(logoDataUri: string | null) {
             fontFamily: "monospace",
           }}
         >
-          <span>Selasa, 29 Desember 2026 • 09.00 WIB</span>
+          <span>Senin, 28 Desember 2026 • 09.00 WIB</span>
           <span>SMA Negeri 1 Bantul (Ruang Yudistira)</span>
         </div>
       </div>
@@ -184,14 +184,14 @@ export default async function TicketOpenGraphImage({
     settings?.entryFeeAmount ?? EVENT_DEFAULTS.entryFeeAmount;
 
   const isCheckedIn = participant.isCheckedIn;
-  const statusLabel = isCheckedIn ? "TERVERIFIKASI HADIR" : "READY FOR CHECK-IN";
-  const statusColor = isCheckedIn ? "#10B981" : "#00E5FF";
+  const statusLabel = isCheckedIn
+    ? "[ STATUS: VERIFIED • CHECKED IN ]"
+    : "[ STATUS: READY FOR CHECK-IN ]";
+  const statusColor = isCheckedIn ? "#34D399" : "#00E5FF";
   const statusBg = isCheckedIn
-    ? "rgba(16, 185, 129, 0.14)"
-    : "rgba(0, 229, 255, 0.12)";
-  const statusBorder = isCheckedIn
-    ? "rgba(16, 185, 129, 0.55)"
-    : "rgba(0, 229, 255, 0.55)";
+    ? "rgba(16, 185, 129, 0.16)"
+    : "rgba(0, 229, 255, 0.14)";
+  const statusBorder = isCheckedIn ? "#10B981" : "#00E5FF";
 
   // Sesuaikan ukuran font nama agar nama panjang tetap muat rapi di satu atau dua baris
   const nameFontSize =
@@ -315,14 +315,14 @@ export default async function TicketOpenGraphImage({
                 <div
                   style={{
                     display: "flex",
-                    fontSize: "13px",
+                    fontSize: "12px",
                     fontWeight: 900,
                     color: "#FF4655",
-                    letterSpacing: "3px",
+                    letterSpacing: "2px",
                     fontFamily: "monospace",
                   }}
                 >
-                  OFFICIAL E-TICKET
+                  EVENT PROTOCOL // SABA EXPLOIT
                 </div>
                 <div
                   style={{
@@ -356,11 +356,11 @@ export default async function TicketOpenGraphImage({
                   fontSize: "12px",
                   fontWeight: 800,
                   color: "#8B97A4",
-                  letterSpacing: "3px",
+                  letterSpacing: "2px",
                   fontFamily: "monospace",
                 }}
               >
-                TICKET CODE
+                TICKET ID
               </div>
               <div
                 style={{
@@ -406,7 +406,7 @@ export default async function TicketOpenGraphImage({
                   color: "#ECE8E1",
                 }}
               >
-                29 Des 2026 • Ruang Yudistira
+                28 Des 2026 • Ruang Yudistira
               </div>
               <div
                 style={{
@@ -460,14 +460,14 @@ export default async function TicketOpenGraphImage({
                 <div
                   style={{
                     display: "flex",
-                    fontSize: "14px",
+                    fontSize: "12px",
                     fontWeight: 800,
-                    color: "#8B97A4",
-                    letterSpacing: "3px",
+                    color: "#ECE8E1",
+                    letterSpacing: "2px",
                     fontFamily: "monospace",
                   }}
                 >
-                  OFFICIAL PASS HOLDER
+                  BOARDING PASS // LEVEL 2026
                 </div>
               </div>
 
@@ -484,16 +484,20 @@ export default async function TicketOpenGraphImage({
                   letterSpacing: "1px",
                 }}
               >
-                {entryFeeLabel.toUpperCase()} • {entryFeeAmount}
+                {entryFeeLabel.toUpperCase()} • {entryFeeAmount.toUpperCase()}
               </div>
             </div>
 
-            {/* Nameplate Terang #ECE8E1 + Metadata Bar Gelap */}
+            {/* Nameplate Terang #ECE8E1 + Pita Merah #FF4655 */}
             <div
               style={{
                 display: "flex",
                 flexDirection: "column",
                 width: "100%",
+                padding: "12px",
+                backgroundColor: "#111A24",
+                border: "1px solid #243545",
+                boxSizing: "border-box",
               }}
             >
               <div
@@ -502,7 +506,7 @@ export default async function TicketOpenGraphImage({
                   alignItems: "center",
                   width: "100%",
                   backgroundColor: "#ECE8E1",
-                  padding: "24px 28px",
+                  padding: "22px 26px",
                   color: "#0F1923",
                   fontSize: nameFontSize,
                   fontWeight: 900,
@@ -521,10 +525,8 @@ export default async function TicketOpenGraphImage({
                   alignItems: "center",
                   justifyContent: "space-between",
                   width: "100%",
-                  backgroundColor: "#14202C",
-                  borderTop: "3px solid #FF4655",
-                  borderBottom: "1px solid #2A3B4C",
-                  padding: "16px 28px",
+                  backgroundColor: "#FF4655",
+                  padding: "14px 26px",
                   boxSizing: "border-box",
                 }}
               >
@@ -533,34 +535,42 @@ export default async function TicketOpenGraphImage({
                     display: "flex",
                     alignItems: "center",
                     gap: "12px",
-                    fontSize: "20px",
-                    fontWeight: 800,
+                    fontSize: "19px",
+                    fontWeight: 900,
                     fontFamily: "monospace",
-                    color: "#ECE8E1",
+                    color: "#FFFFFF",
                   }}
                 >
-                  <span style={{ color: "#FF4655" }}>
-                    {participant.generation.toUpperCase()}
+                  <span>
+                    {participant.generation.toUpperCase()} • {participant.division.toUpperCase()}
                   </span>
-                  <span style={{ color: "#5C6977" }}>•</span>
-                  <span>{participant.division.toUpperCase()}</span>
+                  {participant.isOnTheSpot && (
+                    <span
+                      style={{
+                        padding: "3px 10px",
+                        backgroundColor: "#0F1923",
+                        color: "#F59E0B",
+                        fontSize: "12px",
+                        fontWeight: 900,
+                      }}
+                    >
+                      OTS
+                    </span>
+                  )}
                 </div>
 
-                {participant.isOnTheSpot && (
-                  <div
-                    style={{
-                      display: "flex",
-                      padding: "4px 12px",
-                      backgroundColor: "#F59E0B",
-                      color: "#0F1923",
-                      fontSize: "12px",
-                      fontWeight: 900,
-                      fontFamily: "monospace",
-                    }}
-                  >
-                    OTS
-                  </div>
-                )}
+                <div
+                  style={{
+                    display: "flex",
+                    fontSize: "12px",
+                    fontWeight: 800,
+                    fontFamily: "monospace",
+                    color: "#FFFFFF",
+                    letterSpacing: "1.5px",
+                  }}
+                >
+                  DEPT: TECH / REG: ACTIVE
+                </div>
               </div>
             </div>
 
@@ -578,30 +588,30 @@ export default async function TicketOpenGraphImage({
                   display: "flex",
                   alignItems: "center",
                   gap: "10px",
-                  padding: "12px 22px",
+                  padding: "12px 20px",
                   backgroundColor: statusBg,
                   border: `1px solid ${statusBorder}`,
                   color: statusColor,
-                  fontSize: "16px",
+                  fontSize: "15px",
                   fontWeight: 900,
                   fontFamily: "monospace",
-                  letterSpacing: "2px",
+                  letterSpacing: "1.5px",
                 }}
               >
-                {statusLabel}
+                ✓ {statusLabel}
               </div>
 
               <div
                 style={{
                   display: "flex",
-                  fontSize: "13px",
-                  fontWeight: 700,
-                  color: "#5C6977",
+                  fontSize: "12px",
+                  fontWeight: 800,
+                  color: "#8B97A4",
                   fontFamily: "monospace",
-                  letterSpacing: "2px",
+                  letterSpacing: "1.5px",
                 }}
               >
-                PROTOCOL: VALORANT
+                TACTICAL ACCESS PASS v2026
               </div>
             </div>
           </div>

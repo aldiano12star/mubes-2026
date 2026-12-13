@@ -11,7 +11,7 @@ export function WeaponSweepDivider({
   eventDateDisplay = EVENT_DEFAULTS.eventDateDisplay,
 }: WeaponSweepDividerProps) {
   const formattedDate = eventDateDisplay.toUpperCase();
-  const marqueeText = `MUBES SABA EXPLOIT 2026 • ${formattedDate} • RUANG YUDISTIRA SMAN 1 BANTUL • PROTOCOL VALORANT • LOCK IN YOUR AGENT • `;
+  const marqueeText = `MUBES SABA EXPLOIT 2026 • ${formattedDate} • SMA NEGERI 1 BANTUL • RUANG YUDISTIRA • RADIANT PASS Rp 20.000 • KONFIRMASI KEHADIRAN SEKARANG • `;
 
   return (
     <div className="relative w-full overflow-hidden bg-[#0F1923] pt-5 pb-4 sm:pt-7 sm:pb-5 select-none">
