@@ -15,13 +15,16 @@ import {
   X,
   Loader2,
   Send,
+  Wallet,
 } from "lucide-react";
 import { toast } from "@/components/ui/Toast";
 import {
   toggleParticipantStatusAction,
   resendPanitiaWhatsappAction,
+  togglePaymentStatusAction,
 } from "@/actions/panitia.actions";
 import { ALL_GENERATIONS, type Generation } from "@/lib/constants";
+import { getPaymentStatusMeta } from "@/lib/payment";
 
 interface ParticipantsTablePanelProps {
   participants: Participant[];
@@ -56,6 +59,24 @@ export function ParticipantsTablePanel({
       }
     } catch {
       toast.error("Gagal menghubungi server saat mengirim WhatsApp.");
+    } finally {
+      setLoadingRowId(null);
+    }
+  };
+
+  const handleTogglePayment = async (p: Participant) => {
+    const key = `${p.id}-paymentStatus`;
+    setLoadingRowId(key);
+    try {
+      const res = await togglePaymentStatusAction(p.id);
+      if (res.success) {
+        toast.success(res.message);
+        router.refresh();
+      } else {
+        toast.error(res.error);
+      }
+    } catch {
+      toast.error("Gagal menghubungi server saat memperbarui status HTM.");
     } finally {
       setLoadingRowId(null);
     }
@@ -204,6 +225,7 @@ export function ParticipantsTablePanel({
                 <th className="py-3.5 px-4">Nama Lengkap</th>
                 <th className="py-3.5 px-4">Generasi / Divisi</th>
                 <th className="py-3.5 px-4">WhatsApp</th>
+                <th className="py-3.5 px-4 text-center">Status HTM</th>
                 <th className="py-3.5 px-4 text-center">Status Hadir</th>
                 <th className="py-3.5 px-4 text-center">Konsumsi</th>
                 <th className="py-3.5 px-4 text-center">Suvenir</th>
@@ -219,6 +241,13 @@ export function ParticipantsTablePanel({
                     loadingRowId === `${p.id}-hasConsumed`;
                   const isLoadingSuvenir =
                     loadingRowId === `${p.id}-hasSouvenir`;
+                  const isLoadingPayment =
+                    loadingRowId === `${p.id}-paymentStatus`;
+                  const paymentMeta = getPaymentStatusMeta(
+                    p.paymentStatus,
+                    p.paymentMethod
+                  );
+                  const isPaid = p.paymentStatus === "PAID";
 
                   return (
                     <tr
@@ -256,6 +285,30 @@ export function ParticipantsTablePanel({
                       {/* WhatsApp */}
                       <td className="py-3 px-4 font-mono text-zinc-400 whitespace-nowrap">
                         {p.whatsapp ? `+${p.whatsapp}` : "-"}
+                      </td>
+
+                      {/* Status HTM & Tombol Cepat */}
+                      <td className="py-3 px-4 text-center whitespace-nowrap">
+                        <div className="inline-flex flex-col items-center gap-1">
+                          <span
+                            className={`px-2 py-0.5 rounded text-[10px] font-semibold uppercase tracking-wider ${paymentMeta.badgeClass}`}
+                          >
+                            {paymentMeta.shortLabel}
+                          </span>
+                          <button
+                            type="button"
+                            disabled={isLoadingPayment}
+                            onClick={() => handleTogglePayment(p)}
+                            className="min-h-[32px] px-2 py-0.5 bg-zinc-950 hover:bg-zinc-800 text-zinc-300 border border-zinc-800 hover:border-zinc-700 rounded text-[11px] inline-flex items-center gap-1 transition-colors cursor-pointer disabled:opacity-50"
+                          >
+                            {isLoadingPayment ? (
+                              <Loader2 className="h-3 w-3 animate-spin shrink-0" />
+                            ) : (
+                              <Wallet className="h-3 w-3 shrink-0" />
+                            )}
+                            <span>{isPaid ? "Batalkan Lunas" : "Tandai Lunas"}</span>
+                          </button>
+                        </div>
                       </td>
 
                       {/* Toggle Hadir */}
@@ -372,7 +425,7 @@ export function ParticipantsTablePanel({
               ) : (
                 <tr>
                   <td
-                    colSpan={8}
+                    colSpan={9}
                     className="py-8 px-4 text-center text-zinc-500 font-mono text-xs"
                   >
                     Tidak ada peserta yang cocok dengan kriteria pencarian / filter.

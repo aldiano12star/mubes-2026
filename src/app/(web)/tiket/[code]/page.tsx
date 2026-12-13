@@ -12,8 +12,10 @@ import {
 } from "lucide-react";
 import { prisma } from "@/lib/prisma";
 import { EVENT_DEFAULTS } from "@/lib/constants";
+import { ACTIVE_PAYMENT_MODE, getPaymentStatusMeta } from "@/lib/payment";
 import { TiltTicketCard } from "@/components/public/TiltTicketCard";
 import { TicketActions } from "@/components/public/TicketActions";
+import { TicketPaymentSlot } from "@/components/public/TicketPaymentSlot";
 
 export const dynamic = "force-dynamic";
 export const revalidate = 0;
@@ -145,6 +147,11 @@ export default async function TicketPage({
     errorCorrectionLevel: "M",
   });
 
+  const paymentMeta = getPaymentStatusMeta(
+    participant.paymentStatus,
+    participant.paymentMethod
+  );
+
   return (
     <div className="max-w-2xl mx-auto px-4 sm:px-6 space-y-6 py-8">
       {/* ── HEADER HUD KOORDINAT ── */}
@@ -221,6 +228,15 @@ export default async function TicketPage({
           </div>
         </div>
       )}
+
+      {/* ── SLOT MODULAR PEMBAYARAN HTM (AKTIF KETIKA MODE NON-ONSITE) ── */}
+      <TicketPaymentSlot
+        ticketCode={participant.ticketCode}
+        fullName={participant.fullName}
+        paymentStatus={participant.paymentStatus}
+        paymentMethod={participant.paymentMethod}
+        mode={ACTIVE_PAYMENT_MODE}
+      />
 
       {/* ── KARTU VISUAL VALORANT TACTICAL BOARDING PASS (SESUAI REFERENSI) ── */}
       <TiltTicketCard>
@@ -402,6 +418,18 @@ export default async function TicketPage({
                   <CheckCircle2 className="h-4 w-4 stroke-[2.5]" />
                 </span>
               </div>
+            </div>
+
+            {/* Lencana Status Pembayaran HTM */}
+            <div className="w-full px-3.5 py-2 border border-edge bg-[#14202C] flex items-center justify-between gap-2 font-mono text-[11px]">
+              <span className="text-ink-muted uppercase tracking-wider truncate">
+                STATUS HTM ({paymentMeta.methodLabel})
+              </span>
+              <span
+                className={`px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider whitespace-nowrap shrink-0 ${paymentMeta.badgeClass}`}
+              >
+                {paymentMeta.label}
+              </span>
             </div>
 
             {/* ── 5. GARIS SOBEKAN & BARCODE VERTIKAL ── */}

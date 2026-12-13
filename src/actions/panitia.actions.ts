@@ -565,3 +565,67 @@ export async function resendPanitiaWhatsappAction(
     };
   }
 }
+
+/**
+ * 7. Server Action: Toggle Status Pembayaran HTM (PAID <-> UNPAID)
+ * - Terproteksi sesi panitia
+ */
+export async function togglePaymentStatusAction(
+  participantId: string
+): Promise<ActionResponse<Participant>> {
+  try {
+    await requirePanitiaSession();
+  } catch {
+    return {
+      success: false,
+      error: "Sesi panitia berakhir. Silakan login kembali.",
+    };
+  }
+
+  if (!participantId) {
+    return {
+      success: false,
+      error: "ID peserta tidak valid.",
+    };
+  }
+
+  try {
+    const existing = await prisma.participant.findUnique({
+      where: { id: participantId },
+    });
+
+    if (!existing) {
+      return {
+        success: false,
+        error: "Data peserta tidak ditemukan.",
+      };
+    }
+
+    const nextIsPaid = existing.paymentStatus !== "PAID";
+
+    const updated = await prisma.participant.update({
+      where: { id: participantId },
+      data: {
+        paymentStatus: nextIsPaid ? "PAID" : "UNPAID",
+        paidAt: nextIsPaid ? new Date() : null,
+      },
+    });
+
+    safeRevalidate("/panitia/dashboard");
+    safeRevalidate(`/tiket/${updated.ticketCode}`);
+
+    return {
+      success: true,
+      message: nextIsPaid
+        ? `HTM atas nama ${updated.fullName} ditandai LUNAS.`
+        : `Status lunas HTM atas nama ${updated.fullName} dibatalkan.`,
+      data: updated,
+    };
+  } catch (error) {
+    console.error("[Toggle Payment Status Error]:", error);
+    return {
+      success: false,
+      error: "Gagal memperbarui status pembayaran HTM.",
+    };
+  }
+}

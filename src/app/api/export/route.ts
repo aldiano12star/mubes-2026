@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { getPanitiaSession } from "@/lib/auth";
+import { getPaymentStatusMeta } from "@/lib/payment";
 import { prisma } from "@/lib/prisma";
 
 export const dynamic = "force-dynamic";
@@ -61,6 +62,8 @@ export async function GET() {
       "Jalur Daftar",
       "Status Hadir",
       "Waktu Check-In",
+      "Metode Bayar",
+      "Status HTM",
       "Konsumsi",
       "Suvenir",
       "Pesan",
@@ -68,6 +71,7 @@ export async function GET() {
 
     // 4. Baris-baris Data
     const rows = participants.map((p, idx) => {
+      const paymentMeta = getPaymentStatusMeta(p.paymentStatus, p.paymentMethod);
       const displayMessage = p.message
         ? p.isAnonymous
           ? `[Anonim] ${p.message}`
@@ -84,6 +88,8 @@ export async function GET() {
         escapeCsv(p.isOnTheSpot ? "On-The-Spot (OTS)" : "Online RSVP"),
         escapeCsv(p.isCheckedIn ? "Hadir" : "Belum Hadir"),
         escapeCsv(formatWib(p.checkedInAt)),
+        escapeCsv(paymentMeta.methodLabel),
+        escapeCsv(paymentMeta.shortLabel),
         escapeCsv(p.hasConsumed ? "Sudah Diambil" : "Belum Diambil"),
         escapeCsv(p.hasSouvenir ? "Sudah Diambil" : "Belum Diambil"),
         escapeCsv(displayMessage),
