@@ -2,7 +2,7 @@ import { ImageResponse } from "next/og";
 import QRCode from "qrcode";
 import { prisma } from "@/lib/prisma";
 import { EVENT_DEFAULTS } from "@/lib/constants";
-import { getSabaLogoDataUri } from "@/lib/og";
+import { getOgFonts, getSabaLogoDataUri } from "@/lib/og";
 
 export const dynamic = "force-dynamic";
 
@@ -62,8 +62,9 @@ export async function GET(
     return new Response("Failed to generate QR Code", { status: 500 });
   }
 
-  // 4. Muat aset gambar secara aman via helper
+  // 4. Muat aset gambar & font lokal secara aman via helper
   const logoDataUrl = getSabaLogoDataUri();
+  const fonts = getOgFonts();
 
   // 5. Konfigurasi headers respon
   const url = new URL(request.url);
@@ -89,7 +90,7 @@ export async function GET(
           flexDirection: "column",
           backgroundColor: "#0F1923",
           padding: "32px",
-          fontFamily: "sans-serif",
+          fontFamily: "ChakraPetch, sans-serif",
           boxSizing: "border-box",
         }}
       >
@@ -344,8 +345,9 @@ export async function GET(
                   backgroundColor: "#ECE8E1",
                   padding: "22px 24px",
                   color: "#0F1923",
-                  fontSize: participant.fullName.length > 22 ? "34px" : "42px",
-                  fontWeight: 900,
+                  fontSize: participant.fullName.length > 22 ? "40px" : "48px",
+                  fontWeight: 800,
+                  fontFamily: "BigShouldersDisplay, sans-serif",
                   textTransform: "uppercase",
                   letterSpacing: "2px",
                   boxSizing: "border-box",
@@ -777,6 +779,7 @@ export async function GET(
     {
       width: 900,
       height: 1500,
+      fonts,
       headers,
     }
   );

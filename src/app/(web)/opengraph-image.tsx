@@ -1,7 +1,8 @@
 import { ImageResponse } from "next/og";
 import sharp from "sharp";
-import { getSabaLogoDataUri, getSchoolPhotoDataUri } from "@/lib/og";
+import { getOgFonts, getSabaLogoDataUri, getSchoolPhotoDataUri } from "@/lib/og";
 
+export const runtime = "nodejs";
 export const alt =
   "Musyawarah Besar Saba ExploIT 2026 — One Vision, Timeless Memories";
 export const size = {
@@ -13,6 +14,7 @@ export const contentType = "image/png";
 export default async function OpenGraphImage() {
   const logoDataUri = getSabaLogoDataUri();
   const schoolPhotoDataUri = getSchoolPhotoDataUri();
+  const fonts = getOgFonts();
 
   const imageResponse = new ImageResponse(
     (
@@ -26,7 +28,7 @@ export default async function OpenGraphImage() {
           backgroundColor: "#0F1923",
           padding: "44px 56px",
           position: "relative",
-          fontFamily: "sans-serif",
+          fontFamily: "ChakraPetch, sans-serif",
           boxSizing: "border-box",
           overflow: "hidden",
         }}
@@ -55,8 +57,7 @@ export default async function OpenGraphImage() {
             left: 0,
             right: 0,
             bottom: 0,
-            backgroundImage:
-              "linear-gradient(135deg, rgba(15,25,35,0.88) 0%, rgba(15,25,35,0.72) 55%, rgba(15,25,35,0.90) 100%)",
+            backgroundColor: "rgba(15, 25, 35, 0.82)",
             display: "flex",
           }}
         />
@@ -267,8 +268,8 @@ export default async function OpenGraphImage() {
           style={{
             display: "flex",
             flexDirection: "column",
-            gap: "14px",
-            marginTop: "8px",
+            gap: "10px",
+            marginTop: "6px",
             position: "relative",
           }}
         >
@@ -290,28 +291,31 @@ export default async function OpenGraphImage() {
             <div
               style={{
                 display: "flex",
-                fontSize: "15px",
-                fontWeight: 800,
+                fontSize: "20px",
+                fontWeight: 700,
                 color: "#00E5FF",
-                letterSpacing: "4px",
-                fontFamily: "monospace",
+                letterSpacing: "6px",
+                fontFamily: "ChakraPetch, sans-serif",
+                whiteSpace: "nowrap",
               }}
             >
-              OFFICIAL EVENT INVITATION • GEN 1 – GEN 21
+              MUSYAWARAH BESAR
             </div>
           </div>
 
           <div
             style={{
               display: "flex",
-              fontSize: "62px",
-              fontWeight: 900,
-              color: "#ECE8E1",
-              lineHeight: 1.05,
-              letterSpacing: "1px",
+              fontSize: "84px",
+              fontWeight: 800,
+              color: "#FFFFFF",
+              lineHeight: 0.96,
+              letterSpacing: "3px",
+              fontFamily: "BigShouldersDisplay, sans-serif",
+              whiteSpace: "nowrap",
             }}
           >
-            MUSYAWARAH BESAR SABA EXPLOIT 2026
+            SABA EXPLOIT 2026
           </div>
 
           <div
@@ -319,6 +323,7 @@ export default async function OpenGraphImage() {
               display: "flex",
               alignItems: "center",
               gap: "14px",
+              marginTop: "4px",
             }}
           >
             <div
@@ -327,9 +332,11 @@ export default async function OpenGraphImage() {
                 padding: "8px 18px",
                 backgroundColor: "#FF4655",
                 color: "#FFFFFF",
-                fontSize: "20px",
-                fontWeight: 900,
+                fontSize: "18px",
+                fontWeight: 700,
                 letterSpacing: "4px",
+                fontFamily: "ChakraPetch, sans-serif",
+                whiteSpace: "nowrap",
               }}
             >
               ONE VISION, TIMELESS MEMORIES
@@ -461,6 +468,7 @@ export default async function OpenGraphImage() {
     ),
     {
       ...size,
+      fonts,
     }
   );
 

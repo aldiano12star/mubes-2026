@@ -25,3 +25,56 @@ export function getSabaLogoDataUri(): string | null {
 export function getSchoolPhotoDataUri(): string | null {
   return readPublicImageAsDataUri(["venue", "school-photo.jpg"], "image/jpeg");
 }
+
+export interface OgFontEntry {
+  name: string;
+  data: Buffer;
+  style: "normal";
+  weight: 700 | 800;
+}
+
+function readPublicFontBuffer(fileName: string): Buffer | null {
+  try {
+    const filePath = path.join(process.cwd(), "public", "fonts", fileName);
+    return fs.readFileSync(filePath);
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * Memuat font lokal (.ttf) untuk next/og ImageResponse tanpa ketergantungan jaringan runtime.
+ */
+export function getOgFonts(): OgFontEntry[] {
+  const fonts: OgFontEntry[] = [];
+
+  const displayData = readPublicFontBuffer("BigShouldersDisplay-Bold.ttf");
+  if (displayData) {
+    fonts.push(
+      { name: "BigShouldersDisplay", data: displayData, style: "normal", weight: 700 },
+      { name: "BigShouldersDisplay", data: displayData, style: "normal", weight: 800 }
+    );
+  }
+
+  const tacticalData = readPublicFontBuffer("ChakraPetch-Bold.ttf");
+  if (tacticalData) {
+    fonts.push({
+      name: "ChakraPetch",
+      data: tacticalData,
+      style: "normal",
+      weight: 700,
+    });
+  }
+
+  const monoData = readPublicFontBuffer("JetBrainsMono-Bold.ttf");
+  if (monoData) {
+    fonts.push({
+      name: "JetBrainsMono",
+      data: monoData,
+      style: "normal",
+      weight: 700,
+    });
+  }
+
+  return fonts;
+}

@@ -2,8 +2,13 @@ import { ImageResponse } from "next/og";
 import sharp from "sharp";
 import { prisma } from "@/lib/prisma";
 import { EVENT_DEFAULTS } from "@/lib/constants";
-import { getSabaLogoDataUri, getSchoolPhotoDataUri } from "@/lib/og";
+import {
+  getOgFonts,
+  getSabaLogoDataUri,
+  type OgFontEntry,
+} from "@/lib/og";
 
+export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
 export const alt = "E-Ticket Resmi Mubes Saba ExploIT 2026";
@@ -13,7 +18,24 @@ export const size = {
 };
 export const contentType = "image/png";
 
-function renderFallbackCard(logoDataUri: string | null) {
+async function toOptimizedPngResponse(imageResponse: ImageResponse) {
+  const rawBuffer = Buffer.from(await imageResponse.arrayBuffer());
+  const optimizedBuffer = await sharp(rawBuffer)
+    .png({ palette: true, quality: 82, compressionLevel: 9 })
+    .toBuffer();
+
+  return new Response(new Uint8Array(optimizedBuffer), {
+    headers: {
+      "Content-Type": "image/png",
+      "Cache-Control": "no-store, max-age=0",
+    },
+  });
+}
+
+async function renderFallbackCard(
+  logoDataUri: string | null,
+  fonts: OgFontEntry[]
+) {
   const imageResponse = new ImageResponse(
     (
       <div
@@ -29,7 +51,7 @@ function renderFallbackCard(logoDataUri: string | null) {
           backgroundSize: "40px 40px",
           padding: "48px 60px",
           position: "relative",
-          fontFamily: "sans-serif",
+          fontFamily: "ChakraPetch, sans-serif",
           boxSizing: "border-box",
         }}
       >
@@ -65,7 +87,8 @@ function renderFallbackCard(logoDataUri: string | null) {
                 backgroundColor: "#FF4655",
                 color: "#FFFFFF",
                 fontSize: "26px",
-                fontWeight: 900,
+                fontWeight: 800,
+                fontFamily: "BigShouldersDisplay, sans-serif",
                 alignItems: "center",
                 justifyContent: "center",
               }}
@@ -77,24 +100,26 @@ function renderFallbackCard(logoDataUri: string | null) {
             <div
               style={{
                 display: "flex",
-                fontSize: "20px",
-                fontWeight: 800,
+                fontSize: "24px",
+                fontWeight: 700,
                 color: "#ECE8E1",
                 letterSpacing: "3px",
+                whiteSpace: "nowrap",
               }}
             >
-              SABA EXPLOIT • SMA NEGERI 1 BANTUL
+              MUBES 2026 • SABA EXPLOIT
             </div>
             <div
               style={{
                 display: "flex",
-                fontSize: "13px",
+                fontSize: "14px",
                 fontWeight: 700,
-                color: "#8B97A4",
+                color: "#00E5FF",
                 letterSpacing: "2px",
+                whiteSpace: "nowrap",
               }}
             >
-              SMA NEGERI 1 BANTUL
+              SMA NEGERI 1 BANTUL (RUANG PRINGGODANI)
             </div>
           </div>
         </div>
@@ -103,21 +128,27 @@ function renderFallbackCard(logoDataUri: string | null) {
           <div
             style={{
               display: "flex",
-              fontSize: "58px",
-              fontWeight: 900,
+              fontSize: "72px",
+              fontWeight: 800,
+              fontFamily: "BigShouldersDisplay, sans-serif",
               color: "#ECE8E1",
               letterSpacing: "2px",
+              whiteSpace: "nowrap",
             }}
           >
-            MUBES SABA EXPLOIT 2026
+            E-TICKET RESMI PESERTA
           </div>
           <div
             style={{
               display: "flex",
-              fontSize: "22px",
-              fontWeight: 800,
-              color: "#FF4655",
+              padding: "10px 20px",
+              backgroundColor: "#FF4655",
+              color: "#FFFFFF",
+              fontSize: "20px",
+              fontWeight: 700,
               letterSpacing: "4px",
+              alignSelf: "flex-start",
+              whiteSpace: "nowrap",
             }}
           >
             ONE VISION, TIMELESS MEMORIES
@@ -132,18 +163,20 @@ function renderFallbackCard(logoDataUri: string | null) {
             borderTop: "1px solid #2A3B4C",
             paddingTop: "20px",
             color: "#00E5FF",
-            fontSize: "18px",
+            fontSize: "16px",
             fontWeight: 700,
-            fontFamily: "monospace",
+            fontFamily: "JetBrainsMono, monospace",
           }}
         >
-          <span>Senin, 28 Desember 2026 • 09.00 WIB</span>
-          <span>SMA Negeri 1 Bantul (Ruang Pringgodani)</span>
+          <span style={{ whiteSpace: "nowrap" }}>Senin, 28 Desember 2026 • 09.00 WIB</span>
+          <span style={{ whiteSpace: "nowrap" }}>SMA Negeri 1 Bantul (Ruang Pringgodani)</span>
         </div>
       </div>
     ),
-    { ...size }
+    { ...size, fonts }
   );
+
+  return toOptimizedPngResponse(imageResponse);
 }
 
 export default async function TicketOpenGraphImage({
@@ -153,33 +186,31 @@ export default async function TicketOpenGraphImage({
 }) {
   const { code } = await params;
   const normalizedCode = decodeURIComponent(code).trim().toUpperCase();
+
   const logoDataUri = getSabaLogoDataUri();
-  const schoolPhotoDataUri = getSchoolPhotoDataUri();
+  const fonts = getOgFonts();
 
-  if (!normalizedCode) {
-    return renderFallbackCard(logoDataUri);
-  }
-
-  let participant = null;
-  let settings = null;
-
-  try {
-    [participant, settings] = await Promise.all([
-      prisma.participant.findUnique({
-        where: { ticketCode: normalizedCode },
-      }),
-      prisma.eventSettings.findUnique({
-        where: { id: "default" },
-      }),
-    ]);
-  } catch {
-    return renderFallbackCard(logoDataUri);
-  }
+  const [participant, settings] = await Promise.all([
+    normalizedCode
+      ? prisma.participant.findUnique({
+          where: { ticketCode: normalizedCode },
+        })
+      : null,
+    prisma.eventSettings.findUnique({
+      where: { id: "default" },
+    }),
+  ]);
 
   if (!participant) {
-    return renderFallbackCard(logoDataUri);
+    return renderFallbackCard(logoDataUri, fonts);
   }
 
+  const eventDateDisplay =
+    settings?.eventDateDisplay ?? EVENT_DEFAULTS.eventDateDisplay;
+  const eventTimeDisplay =
+    settings?.eventTimeDisplay ?? EVENT_DEFAULTS.eventTimeDisplay;
+  const eventLocation =
+    settings?.eventLocation ?? EVENT_DEFAULTS.eventLocation;
   const entryFeeLabel =
     settings?.entryFeeLabel ?? EVENT_DEFAULTS.entryFeeLabel;
   const entryFeeAmount =
@@ -187,21 +218,23 @@ export default async function TicketOpenGraphImage({
 
   const isCheckedIn = participant.isCheckedIn;
   const statusLabel = isCheckedIn
-    ? "[ STATUS: VERIFIED • CHECKED IN ]"
-    : "[ STATUS: READY FOR CHECK-IN ]";
-  const statusColor = isCheckedIn ? "#34D399" : "#00E5FF";
+    ? "✓ TERVERIFIKASI HADIR"
+    : "✓ READY FOR CHECK-IN";
+  const statusColor = isCheckedIn ? "#10B981" : "#00E5FF";
   const statusBg = isCheckedIn
-    ? "rgba(16, 185, 129, 0.16)"
-    : "rgba(0, 229, 255, 0.14)";
+    ? "rgba(16, 185, 129, 0.14)"
+    : "rgba(0, 229, 255, 0.12)";
   const statusBorder = isCheckedIn ? "#10B981" : "#00E5FF";
 
-  // Sesuaikan ukuran font nama agar nama panjang tetap muat rapi di satu atau dua baris
+  const fullNameUpper = participant.fullName.toUpperCase();
   const nameFontSize =
-    participant.fullName.length > 26
-      ? "34px"
-      : participant.fullName.length > 18
-        ? "40px"
-        : "46px";
+    fullNameUpper.length > 26
+      ? "40px"
+      : fullNameUpper.length > 22
+      ? "46px"
+      : "56px";
+
+  const barcodeBars = [4, 2, 6, 3, 2, 5, 2, 4, 6, 2, 3, 5, 2, 4, 3];
 
   const imageResponse = new ImageResponse(
     (
@@ -212,111 +245,76 @@ export default async function TicketOpenGraphImage({
           display: "flex",
           backgroundColor: "#0F1923",
           backgroundImage:
-            "linear-gradient(to right, rgba(236, 232, 225, 0.035) 1px, transparent 1px), linear-gradient(to bottom, rgba(236, 232, 225, 0.035) 1px, transparent 1px)",
-          backgroundSize: "40px 40px",
+            "linear-gradient(to right, rgba(236, 232, 225, 0.03) 1px, transparent 1px), linear-gradient(to bottom, rgba(236, 232, 225, 0.03) 1px, transparent 1px)",
+          backgroundSize: "36px 36px",
           padding: "36px",
-          fontFamily: "sans-serif",
-          boxSizing: "border-box",
           position: "relative",
+          fontFamily: "ChakraPetch, sans-serif",
+          boxSizing: "border-box",
         }}
       >
-        {/* Frame Boarding Pass Utama */}
+        {/* Garis Aksen Ganda Atas */}
+        <div
+          style={{
+            position: "absolute",
+            top: 0,
+            left: 0,
+            right: 0,
+            height: "8px",
+            display: "flex",
+          }}
+        >
+          <div style={{ width: "456px", height: "8px", backgroundColor: "#FF4655" }} />
+          <div style={{ width: "744px", height: "8px", backgroundColor: "#00E5FF" }} />
+        </div>
+
+        {/* Kartu Boarding Pass 2 Kolom Bersih (38% Kiri / 62% Kanan) */}
         <div
           style={{
             width: "100%",
             height: "100%",
             display: "flex",
-            backgroundColor: "#0A1118",
+            flexDirection: "row",
             border: "2px solid #2A3B4C",
-            position: "relative",
-            overflow: "hidden",
+            backgroundColor: "#14202C",
             boxSizing: "border-box",
           }}
         >
-          {/* Siluet Halus Foto Udara Sekolah */}
-          {schoolPhotoDataUri && (
-            <img
-              src={schoolPhotoDataUri}
-              alt=""
-              style={{
-                position: "absolute",
-                top: 0,
-                left: 0,
-                width: "1128px",
-                height: "558px",
-                objectFit: "cover",
-                opacity: 0.14,
-              }}
-            />
-          )}
-
-          {/* Garis Aksen Ganda Atas */}
+          {/* ── KOLOM KIRI (38%): STUB TIKET ── */}
           <div
             style={{
-              position: "absolute",
-              top: 0,
-              left: 0,
-              right: 0,
-              height: "8px",
-              display: "flex",
-            }}
-          >
-            <div
-              style={{
-                width: "700px",
-                height: "8px",
-                backgroundColor: "#FF4655",
-              }}
-            />
-            <div
-              style={{
-                width: "428px",
-                height: "8px",
-                backgroundColor: "#00E5FF",
-              }}
-            />
-          </div>
-
-          {/* ── PANEL KIRI: IDENTITAS TIKET & JADWAL ── */}
-          <div
-            style={{
-              width: "430px",
+              width: "38%",
               height: "100%",
               display: "flex",
               flexDirection: "column",
               justifyContent: "space-between",
-              backgroundColor: "#111A24",
+              padding: "30px 28px",
+              backgroundColor: "#0F1923",
               borderRight: "2px dashed #2A3B4C",
-              padding: "44px 36px 36px 36px",
               boxSizing: "border-box",
             }}
           >
-            {/* Logo + Label Official E-Ticket */}
-            <div
-              style={{
-                display: "flex",
-                alignItems: "center",
-                gap: "16px",
-              }}
-            >
+            {/* Header Stub: Logo + MUBES 2026 */}
+            <div style={{ display: "flex", alignItems: "center", gap: "14px" }}>
               {logoDataUri ? (
                 <img
                   src={logoDataUri}
                   alt="Logo Saba ExploIT"
-                  width={56}
-                  height={56}
+                  width={48}
+                  height={48}
                   style={{ display: "flex", objectFit: "contain" }}
                 />
               ) : (
                 <div
                   style={{
                     display: "flex",
-                    width: "56px",
-                    height: "56px",
+                    width: "48px",
+                    height: "48px",
                     backgroundColor: "#FF4655",
                     color: "#FFFFFF",
                     fontSize: "22px",
-                    fontWeight: 900,
+                    fontWeight: 800,
+                    fontFamily: "BigShouldersDisplay, sans-serif",
                     alignItems: "center",
                     justifyContent: "center",
                   }}
@@ -324,70 +322,58 @@ export default async function TicketOpenGraphImage({
                   SE
                 </div>
               )}
-              <div
-                style={{
-                  display: "flex",
-                  flexDirection: "column",
-                  gap: "4px",
-                }}
-              >
+              <div style={{ display: "flex", flexDirection: "column", gap: "2px" }}>
                 <div
                   style={{
                     display: "flex",
-                    fontSize: "12px",
-                    fontWeight: 900,
-                    color: "#FF4655",
+                    fontSize: "28px",
+                    fontWeight: 800,
+                    fontFamily: "BigShouldersDisplay, sans-serif",
+                    color: "#FFFFFF",
                     letterSpacing: "2px",
-                    fontFamily: "monospace",
-                  }}
-                >
-                  EVENT MUBES // SABA EXPLOIT
-                </div>
-                <div
-                  style={{
-                    display: "flex",
-                    fontSize: "20px",
-                    fontWeight: 900,
-                    color: "#ECE8E1",
-                    letterSpacing: "1px",
+                    lineHeight: 1,
+                    whiteSpace: "nowrap",
                   }}
                 >
                   MUBES 2026
                 </div>
-                {/* Grafik Garis Barcode Dekoratif */}
                 <div
                   style={{
                     display: "flex",
-                    width: "100%",
-                    height: "18px",
-                    marginTop: "6px",
-                    backgroundImage:
-                      "repeating-linear-gradient(90deg, #ECE8E1 0 2px, transparent 2px 5px, #ECE8E1 5px 7px, transparent 7px 11px, #ECE8E1 11px 14px, transparent 14px 17px)",
+                    fontSize: "12px",
+                    fontWeight: 700,
+                    color: "#FF4655",
+                    letterSpacing: "2px",
+                    whiteSpace: "nowrap",
                   }}
-                />
+                >
+                  SABA EXPLOIT
+                </div>
               </div>
             </div>
 
-            {/* Kode Tiket Monospace Besar */}
+            {/* Tengah Stub: Kotak Ticket ID Berbingkai Sudut Cyan */}
             <div
               style={{
                 display: "flex",
                 flexDirection: "column",
+                alignItems: "center",
+                justifyContent: "center",
+                padding: "24px 16px",
+                backgroundColor: "#14202C",
+                border: "2px solid #00E5FF",
+                position: "relative",
                 gap: "8px",
-                backgroundColor: "#0A1118",
-                border: "1px solid #243545",
-                borderLeft: "4px solid #00E5FF",
-                padding: "22px 24px",
               }}
             >
               <div
                 style={{
                   display: "flex",
                   fontSize: "12px",
-                  fontWeight: 800,
+                  fontWeight: 700,
                   color: "#8B97A4",
-                  letterSpacing: "2px",
-                  fontFamily: "monospace",
+                  letterSpacing: "3px",
+                  whiteSpace: "nowrap",
                 }}
               >
                 TICKET ID
@@ -395,308 +381,255 @@ export default async function TicketOpenGraphImage({
               <div
                 style={{
                   display: "flex",
-                  fontSize: "38px",
-                  fontWeight: 900,
+                  fontSize: "34px",
+                  fontWeight: 700,
+                  fontFamily: "JetBrainsMono, monospace",
                   color: "#00E5FF",
-                  fontFamily: "monospace",
                   letterSpacing: "2px",
+                  whiteSpace: "nowrap",
                 }}
               >
                 {participant.ticketCode}
-                {/* Grafik Garis Barcode Dekoratif */}
-                <div
-                  style={{
-                    display: "flex",
-                    width: "100%",
-                    height: "18px",
-                    marginTop: "6px",
-                    backgroundImage:
-                      "repeating-linear-gradient(90deg, #ECE8E1 0 2px, transparent 2px 5px, #ECE8E1 5px 7px, transparent 7px 11px, #ECE8E1 11px 14px, transparent 14px 17px)",
-                  }}
-                />
               </div>
             </div>
 
-            {/* Jadwal & Lokasi */}
+            {/* Bawah Stub: Jadwal & Lokasi */}
             <div
               style={{
                 display: "flex",
                 flexDirection: "column",
-                gap: "8px",
-                borderTop: "1px solid #243545",
-                paddingTop: "20px",
+                gap: "12px",
+                borderTop: "1px solid #2A3B4C",
+                paddingTop: "16px",
               }}
             >
-              <div
-                style={{
-                  display: "flex",
-                  fontSize: "12px",
-                  fontWeight: 800,
-                  color: "#FF4655",
-                  letterSpacing: "2px",
-                  fontFamily: "monospace",
-                }}
-              >
-                JADWAL & LOKASI
+              <div style={{ display: "flex", flexDirection: "column", gap: "2px" }}>
+                <div
+                  style={{
+                    display: "flex",
+                    fontSize: "15px",
+                    fontWeight: 700,
+                    color: "#ECE8E1",
+                    whiteSpace: "nowrap",
+                  }}
+                >
+                  {eventDateDisplay}
+                </div>
+                <div
+                  style={{
+                    display: "flex",
+                    fontSize: "13px",
+                    fontWeight: 700,
+                    fontFamily: "JetBrainsMono, monospace",
+                    color: "#8B97A4",
+                    whiteSpace: "nowrap",
+                  }}
+                >
+                  {eventTimeDisplay}
+                </div>
               </div>
-              <div
-                style={{
-                  display: "flex",
-                  fontSize: "18px",
-                  fontWeight: 800,
-                  color: "#ECE8E1",
-                }}
-              >
-                28 Des 2026 • Ruang Pringgodani
-              </div>
+
               <div
                 style={{
                   display: "flex",
                   fontSize: "14px",
-                  fontWeight: 600,
-                  color: "#8B97A4",
+                  fontWeight: 700,
+                  color: "#00E5FF",
+                  lineHeight: 1.3,
                 }}
               >
-                09.00 WIB • SMA Negeri 1 Bantul
-                {/* Grafik Garis Barcode Dekoratif */}
-                <div
-                  style={{
-                    display: "flex",
-                    width: "100%",
-                    height: "18px",
-                    marginTop: "6px",
-                    backgroundImage:
-                      "repeating-linear-gradient(90deg, #ECE8E1 0 2px, transparent 2px 5px, #ECE8E1 5px 7px, transparent 7px 11px, #ECE8E1 11px 14px, transparent 14px 17px)",
-                  }}
-                />
+                {eventLocation}
               </div>
             </div>
           </div>
 
-          {/* ── PANEL KANAN: KARTU IDENTITAS PESERTA ── */}
+          {/* ── KOLOM KANAN (62%): BOARDING PASS UTAMA ── */}
           <div
             style={{
-              flex: 1,
+              width: "62%",
               height: "100%",
               display: "flex",
               flexDirection: "column",
               justifyContent: "space-between",
-              padding: "44px 44px 36px 44px",
+              padding: "30px 36px",
+              backgroundColor: "#14202C",
               boxSizing: "border-box",
             }}
           >
-            {/* Header Kanan: Pass Holder Tag & Badge HTM */}
+            {/* Baris Atas: Label Event + Badge Radiant Pass */}
             <div
               style={{
                 display: "flex",
-                alignItems: "center",
                 justifyContent: "space-between",
-                width: "100%",
+                alignItems: "center",
+                gap: "16px",
               }}
             >
               <div
                 style={{
                   display: "flex",
-                  alignItems: "center",
-                  gap: "10px",
+                  fontSize: "14px",
+                  fontWeight: 700,
+                  color: "#8B97A4",
+                  letterSpacing: "2.5px",
+                  whiteSpace: "nowrap",
                 }}
               >
-                <div
-                  style={{
-                    width: "10px",
-                    height: "10px",
-                    backgroundColor: "#FF4655",
-                    display: "flex",
-                  }}
-                />
-                <div
-                  style={{
-                    display: "flex",
-                    fontSize: "12px",
-                    fontWeight: 800,
-                    color: "#ECE8E1",
-                    letterSpacing: "2px",
-                    fontFamily: "monospace",
-                  }}
-                >
-                  BOARDING PASS // LEVEL 2026
-                </div>
+                OFFICIAL EVENT ACCESS PASS
               </div>
 
               <div
                 style={{
                   display: "flex",
+                  alignItems: "center",
                   padding: "8px 16px",
                   backgroundColor: "rgba(0, 229, 255, 0.1)",
-                  border: "1px solid rgba(0, 229, 255, 0.45)",
+                  border: "1px solid #00E5FF",
                   color: "#00E5FF",
-                  fontSize: "14px",
-                  fontWeight: 900,
-                  fontFamily: "monospace",
-                  letterSpacing: "1px",
+                  fontSize: "13px",
+                  fontWeight: 700,
+                  letterSpacing: "1.5px",
+                  whiteSpace: "nowrap",
+                  flexShrink: 0,
                 }}
               >
                 {entryFeeLabel.toUpperCase()} • {entryFeeAmount.toUpperCase()}
-                {/* Grafik Garis Barcode Dekoratif */}
-                <div
-                  style={{
-                    display: "flex",
-                    width: "100%",
-                    height: "18px",
-                    marginTop: "6px",
-                    backgroundImage:
-                      "repeating-linear-gradient(90deg, #ECE8E1 0 2px, transparent 2px 5px, #ECE8E1 5px 7px, transparent 7px 11px, #ECE8E1 11px 14px, transparent 14px 17px)",
-                  }}
-                />
               </div>
             </div>
 
-            {/* Nameplate Terang #ECE8E1 + Pita Merah #FF4655 */}
+            {/* Tengah: Nameplate Krem + Bar Merah Identitas */}
             <div
               style={{
                 display: "flex",
                 flexDirection: "column",
                 width: "100%",
-                padding: "12px",
-                backgroundColor: "#111A24",
-                border: "1px solid #243545",
-                boxSizing: "border-box",
               }}
             >
               <div
                 style={{
                   display: "flex",
-                  alignItems: "center",
-                  width: "100%",
+                  flexDirection: "column",
+                  justifyContent: "center",
                   backgroundColor: "#ECE8E1",
-                  padding: "22px 26px",
-                  color: "#0F1923",
-                  fontSize: nameFontSize,
-                  fontWeight: 900,
-                  textTransform: "uppercase",
-                  letterSpacing: "2px",
-                  lineHeight: 1.15,
-                  boxSizing: "border-box",
+                  padding: "24px 28px",
+                  gap: "6px",
                 }}
               >
-                {participant.fullName.toUpperCase()}
-              </div>
-
-              <div
-                style={{
-                  display: "flex",
-                  alignItems: "center",
-                  justifyContent: "space-between",
-                  width: "100%",
-                  backgroundColor: "#FF4655",
-                  padding: "14px 26px",
-                  boxSizing: "border-box",
-                }}
-              >
-                <div
-                  style={{
-                    display: "flex",
-                    alignItems: "center",
-                    gap: "12px",
-                    fontSize: "19px",
-                    fontWeight: 900,
-                    fontFamily: "monospace",
-                    color: "#FFFFFF",
-                  }}
-                >
-                  <span>
-                    {participant.generation.toUpperCase()} • {participant.division.toUpperCase()}
-                  </span>
-                  {participant.isOnTheSpot && (
-                    <span
-                      style={{
-                        padding: "3px 10px",
-                        backgroundColor: "#0F1923",
-                        color: "#F59E0B",
-                        fontSize: "12px",
-                        fontWeight: 900,
-                      }}
-                    >
-                      OTS
-                    </span>
-                  )}
-                </div>
-
                 <div
                   style={{
                     display: "flex",
                     fontSize: "12px",
-                    fontWeight: 800,
-                    fontFamily: "monospace",
-                    color: "#FFFFFF",
-                    letterSpacing: "1.5px",
+                    fontWeight: 700,
+                    color: "#5C6977",
+                    letterSpacing: "3px",
+                    whiteSpace: "nowrap",
                   }}
                 >
-                  SABA EXPLOIT • REG: ACTIVE
+                  NAMA PESERTA / AGENT
                 </div>
-                {/* Grafik Garis Barcode Dekoratif */}
                 <div
                   style={{
                     display: "flex",
-                    width: "100%",
-                    height: "18px",
-                    marginTop: "6px",
-                    backgroundImage:
-                      "repeating-linear-gradient(90deg, #ECE8E1 0 2px, transparent 2px 5px, #ECE8E1 5px 7px, transparent 7px 11px, #ECE8E1 11px 14px, transparent 14px 17px)",
+                    fontSize: nameFontSize,
+                    fontWeight: 800,
+                    fontFamily: "BigShouldersDisplay, sans-serif",
+                    color: "#0F1923",
+                    lineHeight: 1.05,
+                    letterSpacing: "1px",
                   }}
-                />
+                >
+                  {fullNameUpper}
+                </div>
+              </div>
+
+              <div
+                style={{
+                  display: "flex",
+                  justifyContent: "space-between",
+                  alignItems: "center",
+                  backgroundColor: "#FF4655",
+                  padding: "12px 28px",
+                  color: "#FFFFFF",
+                }}
+              >
+                <div
+                  style={{
+                    display: "flex",
+                    fontSize: "16px",
+                    fontWeight: 700,
+                    letterSpacing: "2px",
+                    whiteSpace: "nowrap",
+                  }}
+                >
+                  {participant.generation.toUpperCase()} • {participant.division.toUpperCase()}
+                </div>
+                <div
+                  style={{
+                    display: "flex",
+                    fontSize: "14px",
+                    fontWeight: 700,
+                    fontFamily: "JetBrainsMono, monospace",
+                    letterSpacing: "1.5px",
+                    whiteSpace: "nowrap",
+                    flexShrink: 0,
+                  }}
+                >
+                  ACCESS: ACTIVE
+                </div>
               </div>
             </div>
 
-            {/* Footer Kanan: Status Check-In & Branding */}
+            {/* Baris Bawah: Status Check-in 1 Baris + Ornamen Barcode Pojok Kanan */}
             <div
               style={{
                 display: "flex",
-                alignItems: "center",
                 justifyContent: "space-between",
-                width: "100%",
+                alignItems: "center",
+                borderTop: "1px solid #2A3B4C",
+                paddingTop: "20px",
+                gap: "16px",
               }}
             >
               <div
                 style={{
                   display: "flex",
                   alignItems: "center",
-                  gap: "10px",
                   padding: "12px 20px",
                   backgroundColor: statusBg,
                   border: `1px solid ${statusBorder}`,
                   color: statusColor,
                   fontSize: "15px",
-                  fontWeight: 900,
-                  fontFamily: "monospace",
+                  fontWeight: 700,
+                  fontFamily: "JetBrainsMono, monospace",
                   letterSpacing: "1.5px",
+                  whiteSpace: "nowrap",
+                  flexShrink: 0,
                 }}
               >
-                ✓ {statusLabel}
+                {statusLabel}
               </div>
 
+              {/* Ornamen Garis Vertikal Barcode Putih-Abu */}
               <div
                 style={{
                   display: "flex",
-                  fontSize: "12px",
-                  fontWeight: 800,
-                  color: "#8B97A4",
-                  fontFamily: "monospace",
-                  letterSpacing: "1.5px",
+                  alignItems: "flex-end",
+                  gap: "4px",
+                  height: "38px",
+                  flexShrink: 0,
                 }}
               >
-                TACTICAL ACCESS PASS v2026
-                {/* Grafik Garis Barcode Dekoratif */}
-                <div
-                  style={{
-                    display: "flex",
-                    width: "100%",
-                    height: "18px",
-                    marginTop: "6px",
-                    backgroundImage:
-                      "repeating-linear-gradient(90deg, #ECE8E1 0 2px, transparent 2px 5px, #ECE8E1 5px 7px, transparent 7px 11px, #ECE8E1 11px 14px, transparent 14px 17px)",
-                  }}
-                />
+                {barcodeBars.map((w, idx) => (
+                  <div
+                    key={idx}
+                    style={{
+                      display: "flex",
+                      width: `${w}px`,
+                      height: idx % 3 === 0 ? "38px" : "28px",
+                      backgroundColor: idx % 2 === 0 ? "#ECE8E1" : "#5C6977",
+                    }}
+                  />
+                ))}
               </div>
             </div>
           </div>
@@ -705,18 +638,9 @@ export default async function TicketOpenGraphImage({
     ),
     {
       ...size,
+      fonts,
     }
   );
 
-  const rawBuffer = Buffer.from(await imageResponse.arrayBuffer());
-  const optimizedBuffer = await sharp(rawBuffer)
-    .png({ palette: true, quality: 82, compressionLevel: 9 })
-    .toBuffer();
-
-  return new Response(new Uint8Array(optimizedBuffer), {
-    headers: {
-      "Content-Type": "image/png",
-      "Cache-Control": "no-store, max-age=0",
-    },
-  });
+  return toOptimizedPngResponse(imageResponse);
 }

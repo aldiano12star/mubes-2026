@@ -56,7 +56,8 @@
   --color-status-warn: var(--status-warn);
 
   --font-display: var(--font-display);
-  --font-condensed: var(--font-condensed);
+  --font-tactical: var(--font-tactical);
+  --font-condensed: var(--font-tactical);
   --font-sans: var(--font-sans);
   --font-mono: var(--font-mono);
 }
@@ -78,6 +79,11 @@
     -webkit-font-smoothing: antialiased;
     overflow-x: hidden;
     max-width: 100vw;
+  }
+
+  h1,
+  h2 {
+    font-family: var(--font-display), sans-serif;
   }
 }
 

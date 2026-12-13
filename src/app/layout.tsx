@@ -1,7 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import {
-  Anton,
-  Barlow_Condensed,
+  Big_Shoulders,
+  Chakra_Petch,
   Plus_Jakarta_Sans,
   JetBrains_Mono,
 } from "next/font/google";
@@ -9,18 +9,18 @@ import { ThemeProvider } from "@/components/theme/ThemeProvider";
 import { ToastContainer } from "@/components/ui/Toast";
 import "./globals.css";
 
-const anton = Anton({
+const bigShouldersDisplay = Big_Shoulders({
   subsets: ["latin"],
-  weight: "400",
+  weight: ["700", "800", "900"],
   display: "swap",
   variable: "--font-display",
 });
 
-const barlowCondensed = Barlow_Condensed({
+const chakraPetch = Chakra_Petch({
   subsets: ["latin"],
-  weight: ["500", "600", "700"],
+  weight: ["600", "700"],
   display: "swap",
-  variable: "--font-condensed",
+  variable: "--font-tactical",
 });
 
 const plusJakartaSans = Plus_Jakarta_Sans({
@@ -76,7 +76,7 @@ export default function RootLayout({
     <html
       lang="id"
       suppressHydrationWarning
-      className={`dark ${anton.variable} ${barlowCondensed.variable} ${plusJakartaSans.variable} ${jetBrainsMono.variable}`}
+      className={`dark ${bigShouldersDisplay.variable} ${chakraPetch.variable} ${plusJakartaSans.variable} ${jetBrainsMono.variable}`}
     >
       <body className="min-h-screen font-sans bg-surface text-ink antialiased flex flex-col selection:bg-brand selection:text-white">
         <ThemeProvider>
