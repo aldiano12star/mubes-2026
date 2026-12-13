@@ -67,17 +67,13 @@ export default async function PublicHomePage() {
   // 3. Deteksi fisik keberadaan foto dan denah sekolah di server
   const venueDir = path.join(process.cwd(), "public", "images", "venue");
   const schoolPhotoFile = path.join(venueDir, "school-photo.jpg");
-  const schoolBlueprintFile = path.join(venueDir, "school-blueprint.png");
 
   const hasSchoolPhoto = fs.existsSync(schoolPhotoFile);
-  const hasSchoolBlueprint = fs.existsSync(schoolBlueprintFile);
 
   const schoolPhotoSrc = hasSchoolPhoto
     ? "/images/venue/school-photo.jpg"
     : "/images/valorant/map-ascent-splash.png";
-  const schoolBlueprintSrc = hasSchoolBlueprint
-    ? "/images/venue/school-blueprint.png"
-    : null;
+  const schoolBlueprintSrc = "/images/venue/school-blueprint.png";
 
   return (
     <>

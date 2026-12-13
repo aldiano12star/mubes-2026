@@ -51,13 +51,13 @@ const VENUE_PINS: VenuePin[] = [
     pinLabel: "ACARA",
     pillLabel: "ACARA",
     title: "SITE A • RUANG PRINGGODANI",
-    subtitle: "Site A • Ruang Pringgodani.",
-    color: "#00E5FF",
-    dotClass: "bg-[#00E5FF]",
-    badgeClass: "border-[#00E5FF] bg-[#00E5FF] text-[#0F1923]",
-    pillActiveClass: "bg-[#00E5FF]/15 border-[#00E5FF] text-[#00E5FF]",
-    positionClass: "top-[61.5%] left-[81.5%]",
-    labelOffsetClass: "top-full mt-0.5 left-1/2 -translate-x-1/2",
+    subtitle: "Site A • Ruang Pringgodani (Tempat Utama Acara).",
+    color: "#FF4655",
+    dotClass: "bg-[#FF4655]",
+    badgeClass: "border-[#FF4655] bg-[#FF4655] text-white",
+    pillActiveClass: "bg-[#FF4655]/15 border-[#FF4655] text-[#FF4655]",
+    positionClass: "top-[60.0%] left-[38.5%]",
+    labelOffsetClass: "bottom-full mb-0.5 right-1/2 translate-x-1/4",
   },
   {
     code: "R",
@@ -77,13 +77,13 @@ const VENUE_PINS: VenuePin[] = [
     pinLabel: "PARKIR",
     pillLabel: "PARKIR",
     title: "SPAWN • AREA PARKIR",
-    subtitle: "Spawn • Area Parkir Dalam Sekolah.",
-    color: "#FF4655",
-    dotClass: "bg-[#FF4655]",
-    badgeClass: "border-[#FF4655] bg-[#FF4655] text-white",
-    pillActiveClass: "bg-[#FF4655]/15 border-[#FF4655] text-[#FF4655]",
-    positionClass: "top-[60.0%] left-[38.5%]",
-    labelOffsetClass: "bottom-full mb-0.5 right-1/2 translate-x-1/4",
+    subtitle: "Spawn • Area Parkir Peserta Mubes (Sisi Timur).",
+    color: "#00E5FF",
+    dotClass: "bg-[#00E5FF]",
+    badgeClass: "border-[#00E5FF] bg-[#00E5FF] text-[#0F1923]",
+    pillActiveClass: "bg-[#00E5FF]/15 border-[#00E5FF] text-[#00E5FF]",
+    positionClass: "top-[55.5%] left-[78.5%]",
+    labelOffsetClass: "top-full mt-0.5 left-1/2 -translate-x-1/2",
   },
 ];
 
@@ -151,7 +151,7 @@ export function EventBriefingSection({
   eventDateDisplay = EVENT_DEFAULTS.eventDateDisplay,
   eventTimeDisplay = EVENT_DEFAULTS.eventTimeDisplay,
   schoolPhotoSrc = "/images/venue/school-photo.jpg",
-  schoolBlueprintSrc = null,
+  schoolBlueprintSrc = "/images/venue/school-blueprint.png",
 }: EventBriefingSectionProps) {
   const containerRef = useRef<HTMLDivElement>(null);
   const timelineRef = useRef<HTMLDivElement>(null);
@@ -450,7 +450,7 @@ export function EventBriefingSection({
                           whileTap={{ scale: 0.96 }}
                           transition={{ type: "spring", stiffness: 420, damping: 28 }}
                           onClick={() => setActivePinCode(pin.code)}
-                          className={`min-h-[44px] px-2 sm:px-3.5 py-2 border font-mono font-bold text-[11px] sm:text-xs uppercase tracking-wider flex items-center justify-center gap-1.5 sm:gap-2 transition-colors cursor-pointer ${
+                          className={`min-h-[44px] px-1.5 sm:px-3 py-2 border font-mono font-bold text-[10px] sm:text-xs uppercase tracking-wider flex items-center justify-center gap-1.5 sm:gap-2 transition-colors cursor-pointer ${
                             isSelected
                               ? `${pin.pillActiveClass} shadow-sm`
                               : "bg-[#0F1923]/50 border-white/15 text-white/65 hover:text-white hover:border-white/30"
@@ -459,7 +459,7 @@ export function EventBriefingSection({
                           <span
                             className={`w-2 h-2 rounded-full shrink-0 ${pin.dotClass}`}
                           />
-                          <span className="whitespace-nowrap truncate">{pin.pillLabel}</span>
+                          <span className="whitespace-nowrap">{pin.pillLabel}</span>
                         </motion.button>
                       );
                     })}

@@ -102,16 +102,15 @@ export async function sendTicketWhatsapp(
 
   const message = composeTicketWhatsappMessage(participant, settings, appUrl);
 
-  const payload: Record<string, string> = {
-    target: targetWhatsapp,
-    message,
-    countryCode: "62",
-    preview: "true",
-  };
+  const formData = new FormData();
+  formData.append("target", targetWhatsapp);
+  formData.append("message", message);
+  formData.append("countryCode", "62");
+  formData.append("preview", "true");
 
   // Hanya kirim properti "url" jika akun Fonnte mendukung pengiriman gambar
   if (sendImage) {
-    payload.url = `${appUrl}/api/ticket-image/${participant.ticketCode}`;
+    formData.append("url", `${appUrl}/api/ticket-image/${participant.ticketCode}`);
   }
 
   // 3. Panggilan API dengan timeout 10 detik agar tidak menggantung proses registrasi
@@ -123,9 +122,8 @@ export async function sendTicketWhatsapp(
       method: "POST",
       headers: {
         Authorization: fonnteToken,
-        "Content-Type": "application/json",
       },
-      body: JSON.stringify(payload),
+      body: formData,
       signal: controller.signal,
     });
 
