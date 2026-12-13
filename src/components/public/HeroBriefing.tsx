@@ -225,12 +225,15 @@ export function HeroBriefing({
                 <span className="h-px flex-1 bg-edge/60" />
               </div>
 
-              {/* Giant Anton Title with Editorial Subtitle */}
-              <div className="space-y-3">
-                <h1 className="hero-title font-display font-bold uppercase text-4xl sm:text-6xl lg:text-7xl text-ink tracking-tight leading-[0.95]">
-                  {eventTitle}
+              {/* Susunan Judul Dua Tingkat Selaras Link Preview */}
+              <div className="space-y-2.5">
+                <span className="hero-tagline block font-condensed font-bold text-xs sm:text-sm tracking-[0.26em] text-[#00E5FF] uppercase">
+                  MUSYAWARAH BESAR
+                </span>
+                <h1 className="hero-title font-display font-extrabold uppercase text-5xl sm:text-6xl lg:text-7xl text-ink tracking-wide leading-[0.92]">
+                  SABA EXPLOIT <span className="text-[#FF4655]">2026</span>
                 </h1>
-                <p className="hero-subtitle font-condensed font-bold text-sm sm:text-lg tracking-[0.18em] text-[#FF4655] uppercase">
+                <p className="hero-subtitle font-condensed font-bold text-sm sm:text-lg tracking-[0.18em] text-[#ECE8E1]/85 uppercase pt-1">
                   {eventSubtitle}
                 </p>
               </div>

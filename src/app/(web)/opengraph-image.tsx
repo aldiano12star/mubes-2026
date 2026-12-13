@@ -3,6 +3,7 @@ import sharp from "sharp";
 import { getOgFonts, getSabaLogoDataUri, getSchoolPhotoDataUri } from "@/lib/og";
 
 export const runtime = "nodejs";
+export const revalidate = 3600;
 export const alt =
   "Musyawarah Besar Saba ExploIT 2026 — One Vision, Timeless Memories";
 export const size = {
@@ -480,7 +481,8 @@ export default async function OpenGraphImage() {
   return new Response(new Uint8Array(optimizedBuffer), {
     headers: {
       "Content-Type": "image/png",
-      "Cache-Control": "public, max-age=31536000, immutable",
+      "Cache-Control":
+        "public, max-age=3600, s-maxage=86400, stale-while-revalidate=86400",
     },
   });
 }

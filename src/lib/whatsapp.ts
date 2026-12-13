@@ -48,7 +48,7 @@ export function composeTicketWhatsappMessage(
     `Registrasi kehadiranmu telah tercatat. Berikut detail akses resmimu:\n\n` +
     `• *Kode Tiket:* \`${participant.ticketCode}\`\n` +
     `• *Identitas:* ${participant.generation} • ${participant.division}\n` +
-    `• *Pass:* Radiant Pass (Rp 20.000 — bayar di lokasi)\n\n` +
+    `• *HTM:* Radiant Pass (Rp 20.000 — bayar di lokasi)\n\n` +
     `*WAKTU & LOKASI ACARA*\n` +
     `• *Hari/Tanggal:* ${eventDate}\n` +
     `• *Waktu:* ${eventTime}\n` +

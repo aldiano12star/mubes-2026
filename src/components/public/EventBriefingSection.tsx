@@ -151,7 +151,7 @@ export function EventBriefingSection({
   eventDateDisplay = EVENT_DEFAULTS.eventDateDisplay,
   eventTimeDisplay = EVENT_DEFAULTS.eventTimeDisplay,
   schoolPhotoSrc = "/images/venue/school-photo.jpg",
-  schoolBlueprintSrc = "/images/venue/school-blueprint.png",
+  schoolBlueprintSrc = "/venue/school-blueprint.jpg",
 }: EventBriefingSectionProps) {
   const containerRef = useRef<HTMLDivElement>(null);
   const timelineRef = useRef<HTMLDivElement>(null);

@@ -27,7 +27,8 @@ async function toOptimizedPngResponse(imageResponse: ImageResponse) {
   return new Response(new Uint8Array(optimizedBuffer), {
     headers: {
       "Content-Type": "image/png",
-      "Cache-Control": "no-store, max-age=0",
+      "Cache-Control":
+        "public, max-age=3600, s-maxage=86400, stale-while-revalidate=86400",
     },
   });
 }
