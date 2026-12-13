@@ -160,8 +160,10 @@ export function RsvpForm({
       // Deteksi nomor WhatsApp yang sudah pernah terdaftar sebelumnya
       if (response.data.isExisting) {
         toast.info(
-          "Nomor WhatsApp Sudah Terdaftar",
-          `Nomor WhatsApp ini sudah terdaftar atas nama ${response.data.existingName ?? "peserta"} (${response.data.ticketCode}). Mengalihkan ke E-Ticket Anda...`,
+          "Tiket Ditemukan",
+          response.data.whatsappResent
+            ? `Nomor WhatsApp ini sudah terdaftar atas nama ${response.data.existingName ?? "peserta"} (${response.data.ticketCode}). Tautan E-Ticket telah dikirim ulang ke WhatsApp Anda.`
+            : `Nomor WhatsApp ini sudah terdaftar atas nama ${response.data.existingName ?? "peserta"} (${response.data.ticketCode}). Mengalihkan ke E-Ticket Anda...`,
           5000
         );
         router.push(`/tiket/${response.data.ticketCode}?existing=1`);

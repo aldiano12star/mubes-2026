@@ -14,9 +14,13 @@ import {
   ExternalLink,
   X,
   Loader2,
+  Send,
 } from "lucide-react";
 import { toast } from "@/components/ui/Toast";
-import { toggleParticipantStatusAction } from "@/actions/panitia.actions";
+import {
+  toggleParticipantStatusAction,
+  resendPanitiaWhatsappAction,
+} from "@/actions/panitia.actions";
 import { ALL_GENERATIONS, type Generation } from "@/lib/constants";
 
 interface ParticipantsTablePanelProps {
@@ -38,6 +42,24 @@ export function ParticipantsTablePanel({
   const [statusFilter, setStatusFilter] = useState<StatusFilter>("all");
   const [genFilter, setGenFilter] = useState<string>("all");
   const [loadingRowId, setLoadingRowId] = useState<string | null>(null);
+
+  const handleResendWhatsapp = async (p: Participant) => {
+    const key = `${p.id}-resendWa`;
+    setLoadingRowId(key);
+    try {
+      const res = await resendPanitiaWhatsappAction(p.id);
+      if (res.success) {
+        toast.success(res.message);
+        router.refresh();
+      } else {
+        toast.error(res.error);
+      }
+    } catch {
+      toast.error("Gagal menghubungi server saat mengirim WhatsApp.");
+    } finally {
+      setLoadingRowId(null);
+    }
+  };
 
   // ── HUKUM DERIVED STATE: Filter murni dihitung melalui useMemo ──
   const filteredParticipants = useMemo(() => {
@@ -308,6 +330,22 @@ export function ParticipantsTablePanel({
                       {/* Aksi */}
                       <td className="py-3 px-4 text-right whitespace-nowrap">
                         <div className="flex items-center justify-end gap-2">
+                          {p.whatsapp && (
+                            <button
+                              type="button"
+                              disabled={loadingRowId === `${p.id}-resendWa`}
+                              onClick={() => handleResendWhatsapp(p)}
+                              className="min-h-[36px] px-2.5 py-1 bg-zinc-900 hover:bg-zinc-800 text-sky-400 border border-zinc-700 rounded text-xs inline-flex items-center gap-1 transition-colors cursor-pointer disabled:opacity-50"
+                              title="Kirim ulang E-Ticket ke WhatsApp peserta"
+                            >
+                              {loadingRowId === `${p.id}-resendWa` ? (
+                                <Loader2 className="h-3.5 w-3.5 animate-spin shrink-0" />
+                              ) : (
+                                <Send className="h-3.5 w-3.5 shrink-0" />
+                              )}
+                              <span>WA</span>
+                            </button>
+                          )}
                           {onSelectForControl && (
                             <button
                               type="button"

@@ -147,9 +147,7 @@ export function WebFooter() {
               </a>
 
               <a
-                href={`https://wa.me/${EVENT_DEFAULTS.contactWhatsapp}?text=${encodeURIComponent(
-                  "Halo Humas Saba ExploIT, saya ingin menanyakan perihal MUBES 2026..."
-                )}`}
+                href={`https://wa.me/${EVENT_DEFAULTS.contactWhatsapp}`}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="min-h-[44px] w-full flex items-center justify-between px-3 py-2 bg-[#101B26] hover:bg-[#162534] border border-[#243545] hover:border-[#00E5FF]/60 transition-colors text-xs text-ink group"

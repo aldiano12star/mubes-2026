@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useRef, useState, useEffect } from "react";
+import { createPortal } from "react-dom";
 import Image from "next/image";
 import {
   MapPin,
@@ -11,6 +12,10 @@ import {
   ChevronDown,
   ChevronUp,
   Crosshair,
+  ZoomIn,
+  ZoomOut,
+  X,
+  Info,
 } from "lucide-react";
 import { motion, AnimatePresence } from "motion/react";
 import gsap from "gsap";
@@ -44,41 +49,41 @@ const VENUE_PINS: VenuePin[] = [
   {
     code: "A",
     pinLabel: "ACARA",
-    pillLabel: "Tempat Acara",
+    pillLabel: "ACARA",
     title: "SITE A • RUANG PRINGGODANI",
     subtitle: "Site A • Ruang Pringgodani.",
     color: "#00E5FF",
     dotClass: "bg-[#00E5FF]",
     badgeClass: "border-[#00E5FF] bg-[#00E5FF] text-[#0F1923]",
     pillActiveClass: "bg-[#00E5FF]/15 border-[#00E5FF] text-[#00E5FF]",
-    positionClass: "top-[58.5%] left-[38.5%]",
-    labelOffsetClass: "-translate-x-4 sm:translate-x-0",
+    positionClass: "top-[61.5%] left-[81.5%]",
+    labelOffsetClass: "top-full mt-0.5 left-1/2 -translate-x-1/2",
   },
   {
     code: "R",
     pinLabel: "REG",
-    pillLabel: "Registrasi",
+    pillLabel: "REGISTRASI",
     title: "CHECKPOINT • MEJA REGISTRASI",
     subtitle: "Checkpoint • Meja Registrasi Peserta (Teras Gedung Utama).",
     color: "#FF9F1C",
     dotClass: "bg-[#FF9F1C]",
     badgeClass: "border-[#FF9F1C] bg-[#FF9F1C] text-[#0F1923]",
     pillActiveClass: "bg-[#FF9F1C]/15 border-[#FF9F1C] text-[#FF9F1C]",
-    positionClass: "top-[57.0%] left-[43.0%]",
-    labelOffsetClass: "translate-x-4 sm:translate-x-0",
+    positionClass: "top-[59.5%] left-[42.8%]",
+    labelOffsetClass: "top-full mt-0.5 left-1/2 -translate-x-1/4",
   },
   {
     code: "P",
     pinLabel: "PARKIR",
-    pillLabel: "Area Parkir",
+    pillLabel: "PARKIR",
     title: "SPAWN • AREA PARKIR",
     subtitle: "Spawn • Area Parkir Dalam Sekolah.",
     color: "#FF4655",
     dotClass: "bg-[#FF4655]",
     badgeClass: "border-[#FF4655] bg-[#FF4655] text-white",
     pillActiveClass: "bg-[#FF4655]/15 border-[#FF4655] text-[#FF4655]",
-    positionClass: "top-[73.5%] left-[76.5%]",
-    labelOffsetClass: "translate-x-0",
+    positionClass: "top-[60.0%] left-[38.5%]",
+    labelOffsetClass: "bottom-full mb-0.5 right-1/2 translate-x-1/4",
   },
 ];
 
@@ -166,6 +171,30 @@ export function EventBriefingSection({
   const [activePinCode, setActivePinCode] = useState<VenuePinCode>("A");
   const activePin =
     VENUE_PINS.find((pin) => pin.code === activePinCode) ?? VENUE_PINS[0];
+
+  // State modal lightbox & zoom denah sekolah
+  const [isBlueprintOpen, setIsBlueprintOpen] = useState(false);
+  const [isBlueprintZoomed, setIsBlueprintZoomed] = useState(false);
+
+  useEffect(() => {
+    if (!isBlueprintOpen) return;
+
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        setIsBlueprintOpen(false);
+        setIsBlueprintZoomed(false);
+      }
+    };
+
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    window.addEventListener("keydown", handleKeyDown);
+
+    return () => {
+      document.body.style.overflow = previousOverflow;
+      window.removeEventListener("keydown", handleKeyDown);
+    };
+  }, [isBlueprintOpen]);
 
   useEffect(() => {
     if (typeof window === "undefined") return;
@@ -346,8 +375,8 @@ export function EventBriefingSection({
             <div className="grid grid-cols-1 lg:grid-cols-12 min-h-[320px] lg:min-h-[380px]">
               {/* Foto Utama Sekolah (Tampil utuh, bersih dari overlay tulisan penutup) */}
               <div className="lg:col-span-8 flex flex-col justify-between border-b lg:border-b-0 lg:border-r border-white/10 bg-[#0F1923]">
-                {/* Frame Foto Utama 100% Bersih */}
-                <div className="relative w-full h-[240px] sm:h-[300px] lg:h-[340px] overflow-hidden group">
+                {/* Frame Foto Utama 100% Bersih dengan Rasio Terkunci 16:9 */}
+                <div className="relative aspect-[16/9] w-full overflow-hidden group">
                   <div ref={schoolPhotoRef} className="relative w-full h-full">
                     <Image
                       src={
@@ -396,7 +425,7 @@ export function EventBriefingSection({
                           />
                         </span>
                         <span
-                          className={`mt-0.5 ${pin.labelOffsetClass} font-mono font-bold text-[10px] leading-none px-1.5 py-0.5 border shadow-md whitespace-nowrap ${
+                          className={`absolute ${pin.labelOffsetClass} font-mono font-bold text-[10px] leading-none px-1.5 py-0.5 border shadow-md whitespace-nowrap pointer-events-none ${
                             isSelected
                               ? pin.badgeClass
                               : "border-white/25 bg-[#0F1923]/95 text-white"
@@ -409,9 +438,9 @@ export function EventBriefingSection({
                   })}
                 </div>
 
-                {/* Baris Pill Pemilih Cepat & 1 Kotak Detail Aktif */}
+                {/* Baris Pill Pemilih Cepat Sejajar 1 Baris & 1 Kotak Detail Aktif */}
                 <div className="p-3.5 bg-[#14202C] border-t border-white/10 space-y-2.5">
-                  <div className="flex flex-wrap items-center gap-2">
+                  <div className="grid grid-cols-3 gap-1.5 sm:gap-2">
                     {VENUE_PINS.map((pin) => {
                       const isSelected = activePinCode === pin.code;
                       return (
@@ -421,7 +450,7 @@ export function EventBriefingSection({
                           whileTap={{ scale: 0.96 }}
                           transition={{ type: "spring", stiffness: 420, damping: 28 }}
                           onClick={() => setActivePinCode(pin.code)}
-                          className={`min-h-[44px] px-3.5 py-2 border font-mono font-bold text-xs uppercase tracking-wider inline-flex items-center gap-2 transition-colors cursor-pointer ${
+                          className={`min-h-[44px] px-2 sm:px-3.5 py-2 border font-mono font-bold text-[11px] sm:text-xs uppercase tracking-wider flex items-center justify-center gap-1.5 sm:gap-2 transition-colors cursor-pointer ${
                             isSelected
                               ? `${pin.pillActiveClass} shadow-sm`
                               : "bg-[#0F1923]/50 border-white/15 text-white/65 hover:text-white hover:border-white/30"
@@ -430,7 +459,7 @@ export function EventBriefingSection({
                           <span
                             className={`w-2 h-2 rounded-full shrink-0 ${pin.dotClass}`}
                           />
-                          <span className="whitespace-nowrap">{pin.pillLabel}</span>
+                          <span className="whitespace-nowrap truncate">{pin.pillLabel}</span>
                         </motion.button>
                       );
                     })}
@@ -478,16 +507,30 @@ export function EventBriefingSection({
 
                   {/* Blueprint Denah Container / Slot Placeholder */}
                   {schoolBlueprintSrc && !useFallbackBlueprint ? (
-                    <div className="relative w-full aspect-square max-w-[180px] mx-auto bg-[#14202C] border border-[#00E5FF]/30 p-2 flex items-center justify-center">
-                      <Image
-                        src={schoolBlueprintSrc}
-                        alt="Denah Blueprint SMAN 1 Bantul"
-                        fill
-                        sizes="180px"
-                        className="object-contain filter invert opacity-90 p-1"
-                        onError={() => setUseFallbackBlueprint(true)}
-                      />
-                    </div>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setIsBlueprintZoomed(false);
+                        setIsBlueprintOpen(true);
+                      }}
+                      className="w-full bg-[#14202C] border border-[#00E5FF]/35 hover:border-[#00E5FF] p-2.5 flex flex-col items-center gap-2 transition-colors cursor-pointer group/denah text-left"
+                      aria-label="Perbesar denah sekolah SMA Negeri 1 Bantul"
+                    >
+                      <div className="w-full overflow-hidden bg-[#0F1923] border border-white/10">
+                        <Image
+                          src={schoolBlueprintSrc}
+                          alt="Denah Sekolah SMA Negeri 1 Bantul"
+                          width={800}
+                          height={600}
+                          className="w-full h-auto object-contain group-hover/denah:scale-[1.02] transition-transform duration-300"
+                          onError={() => setUseFallbackBlueprint(true)}
+                        />
+                      </div>
+                      <span className="inline-flex items-center gap-1.5 font-mono text-[10px] text-[#00E5FF] uppercase tracking-wider whitespace-nowrap">
+                        <ZoomIn className="h-3.5 w-3.5 shrink-0" />
+                        <span>Ketuk denah untuk memperbesar</span>
+                      </span>
+                    </button>
                   ) : (
                     /* Placeholder Radar Taktis Rapi */
                     <div className="relative w-full aspect-square max-w-[180px] mx-auto bg-[#14202C] border border-[#00E5FF]/40 p-3 flex flex-col items-center justify-center text-center overflow-hidden valo-chamfer-sm group">
@@ -587,6 +630,14 @@ export function EventBriefingSection({
               </AnimatePresence>
             </div>
 
+            {/* Catatan Jadwal Tentatif */}
+            <div className="flex items-start gap-2.5 px-3.5 py-2.5 bg-[#0F1923]/5 border border-[#0F1923]/15 text-[#0F1923]/80">
+              <Info className="h-4 w-4 text-[#FF4655] shrink-0 mt-0.5" />
+              <p className="font-sans text-xs leading-relaxed">
+                Catatan: Waktu dan susunan acara bersifat tentatif serta dapat berubah sewaktu-waktu menyesuaikan kondisi di lapangan.
+              </p>
+            </div>
+
             {/* Tombol Buka/Tutup Rundown Panjang */}
             {rundown.length > 5 && (
               <div className="pt-2 flex justify-center">
@@ -622,6 +673,86 @@ export function EventBriefingSection({
           </div>
         </div>
       </div>
+
+      {/* Modal Lightbox Pembesar Denah Sekolah */}
+      {isBlueprintOpen &&
+        schoolBlueprintSrc &&
+        typeof document !== "undefined" &&
+        createPortal(
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-label="Pratinjau Denah Sekolah SMA Negeri 1 Bantul"
+            onClick={() => {
+              setIsBlueprintOpen(false);
+              setIsBlueprintZoomed(false);
+            }}
+            className="fixed inset-0 z-50 bg-[#0F1923]/95 backdrop-blur-md flex flex-col items-center justify-center p-4"
+          >
+            <div
+              onClick={(e) => e.stopPropagation()}
+              className="w-full max-w-5xl max-h-[92vh] flex flex-col gap-3"
+            >
+              {/* Header Kontrol Modal */}
+              <div className="flex items-center justify-between gap-2 bg-[#14202C] border border-white/15 px-3.5 py-2.5">
+                <span className="font-condensed font-bold text-xs sm:text-sm tracking-[0.16em] text-[#00E5FF] uppercase truncate">
+                  DENAH SMAN 1 BANTUL • RUANG PRINGGODANI
+                </span>
+                <div className="flex items-center gap-2 shrink-0">
+                  <button
+                    type="button"
+                    onClick={() => setIsBlueprintZoomed((prev) => !prev)}
+                    className="min-h-[44px] min-w-[44px] px-3 py-2 border border-[#00E5FF]/50 bg-[#00E5FF]/10 hover:bg-[#00E5FF]/20 text-[#00E5FF] font-mono text-xs font-bold uppercase inline-flex items-center justify-center gap-1.5 transition-colors cursor-pointer whitespace-nowrap"
+                  >
+                    {isBlueprintZoomed ? (
+                      <>
+                        <ZoomOut className="h-4 w-4 shrink-0" />
+                        <span>1x</span>
+                      </>
+                    ) : (
+                      <>
+                        <ZoomIn className="h-4 w-4 shrink-0" />
+                        <span>1.75x</span>
+                      </>
+                    )}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setIsBlueprintOpen(false);
+                      setIsBlueprintZoomed(false);
+                    }}
+                    className="min-h-[44px] min-w-[44px] px-3.5 py-2 bg-[#FF4655] hover:bg-[#e03543] text-white font-mono text-xs font-bold uppercase inline-flex items-center justify-center gap-1.5 transition-colors cursor-pointer whitespace-nowrap"
+                  >
+                    <X className="h-4 w-4 shrink-0" />
+                    <span>Tutup</span>
+                  </button>
+                </div>
+              </div>
+
+              {/* Wadah Gambar Scrollable untuk Zoom */}
+              <div className="flex-1 overflow-auto bg-[#0F1923] border border-white/15 p-2 sm:p-4">
+                <div
+                  className={
+                    isBlueprintZoomed
+                      ? "w-[175%] max-w-none mx-auto"
+                      : "w-full mx-auto"
+                  }
+                >
+                  <Image
+                    src={schoolBlueprintSrc}
+                    alt="Denah Lengkap Sekolah SMA Negeri 1 Bantul"
+                    width={1600}
+                    height={1200}
+                    className="w-full h-auto object-contain"
+                    priority
+                  />
+                </div>
+              </div>
+            </div>
+          </div>,
+          document.body
+        )}
     </section>
   );
 }

@@ -131,11 +131,26 @@ export async function sendTicketWhatsapp(
 
     const responseData = await response.json().catch(() => null);
 
-    if (!response.ok) {
+    const fonnteRejected =
+      responseData &&
+      typeof responseData === "object" &&
+      "status" in responseData &&
+      (responseData as { status?: unknown }).status === false;
+
+    if (!response.ok || fonnteRejected) {
+      const reason =
+        responseData &&
+        typeof responseData === "object" &&
+        ("reason" in responseData || "detail" in responseData)
+          ? String(
+              (responseData as { reason?: unknown; detail?: unknown }).reason ??
+                (responseData as { reason?: unknown; detail?: unknown }).detail
+            )
+          : JSON.stringify(responseData);
       console.error("[WhatsApp Adapter] Gagal mengirim pesan via Fonnte:", responseData);
       return {
         sent: false,
-        error: `HTTP ${response.status}: ${JSON.stringify(responseData)}`,
+        error: `Fonnte error (HTTP ${response.status}): ${reason}`,
       };
     }
 

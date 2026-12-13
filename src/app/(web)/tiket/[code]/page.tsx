@@ -67,14 +67,24 @@ export async function generateMetadata({
     openGraph: {
       title,
       description,
+      url: `/tiket/${participant.ticketCode}`,
       type: "website",
       locale: "id_ID",
       siteName: "Mubes Saba ExploIT 2026",
+      images: [
+        {
+          url: `/tiket/${participant.ticketCode}/opengraph-image`,
+          width: 1200,
+          height: 630,
+          alt: `E-Ticket ${participant.fullName} (${participant.ticketCode})`,
+        },
+      ],
     },
     twitter: {
       card: "summary_large_image",
       title,
       description,
+      images: [`/tiket/${participant.ticketCode}/opengraph-image`],
     },
   };
 }

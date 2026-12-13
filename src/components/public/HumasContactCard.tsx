@@ -21,9 +21,7 @@ export function HumasContactCard({
   contactWhatsapp = EVENT_DEFAULTS.contactWhatsapp,
 }: HumasContactCardProps) {
   const cleanContactWhatsapp = contactWhatsapp.replace(/\D/g, "");
-  const waUrl = `https://wa.me/${cleanContactWhatsapp}?text=${encodeURIComponent(
-    "Halo Kak Isyana, saya ingin bertanya terkait acara Musyawarah Besar (Mubes) Saba ExploIT 2026..."
-  )}`;
+  const waUrl = `https://wa.me/${cleanContactWhatsapp}`;
 
   return (
     <div className="relative border-2 border-[#0F1923] bg-[#0F1923] text-[#ECE8E1] valo-chamfer p-6 sm:p-7 space-y-5 overflow-hidden shadow-2xl">

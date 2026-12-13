@@ -8,7 +8,51 @@ import {
   type ActionResponse,
 } from "@/lib/validations";
 import { formatTicketCode, EVENT_DEFAULTS } from "@/lib/constants";
-import { sendTicketWhatsapp } from "@/lib/whatsapp";
+import { sendTicketWhatsapp, type SendWhatsappResult } from "@/lib/whatsapp";
+
+async function dispatchTicketWhatsapp(
+  participant: {
+    id: string;
+    fullName: string;
+    ticketCode: string;
+    division: string;
+    generation: string;
+    whatsapp: string | null;
+  },
+  settings: {
+    eventDateDisplay?: string | null;
+    eventTimeDisplay?: string | null;
+    eventLocation?: string | null;
+  } | null
+): Promise<SendWhatsappResult> {
+  const settingsData = {
+    eventDateDisplay:
+      settings?.eventDateDisplay ?? EVENT_DEFAULTS.eventDateDisplay,
+    eventTimeDisplay:
+      settings?.eventTimeDisplay ?? EVENT_DEFAULTS.eventTimeDisplay,
+    eventLocation: settings?.eventLocation ?? EVENT_DEFAULTS.eventLocation,
+  };
+
+  const result = await sendTicketWhatsapp(
+    {
+      fullName: participant.fullName,
+      ticketCode: participant.ticketCode,
+      division: participant.division,
+      generation: participant.generation,
+      whatsapp: participant.whatsapp,
+    },
+    settingsData
+  );
+
+  if (result.sent) {
+    await prisma.participant.update({
+      where: { id: participant.id },
+      data: { lastWhatsappSentAt: new Date() },
+    });
+  }
+
+  return result;
+}
 
 /**
  * Server Action: Mendaftarkan peserta publik (RSVP)
@@ -24,6 +68,7 @@ export async function registerParticipantAction(
     ticketCode: string;
     isExisting: boolean;
     existingName?: string;
+    whatsappResent?: boolean;
   }>
 > {
   // 1. Validasi input dengan Zod
@@ -60,19 +105,42 @@ export async function registerParticipantAction(
       };
     }
 
-    // 3. Cek Anti-Duplikasi WhatsApp
+    // 3. Cek Anti-Duplikasi WhatsApp (1 nomor = 1 tiket, kirim ulang WA jika melewati cooldown 60 detik)
     const existing = await prisma.participant.findUnique({
       where: { whatsapp: data.whatsapp },
     });
 
     if (existing) {
+      let whatsappResent = false;
+      const anchorMs = Math.max(
+        new Date(existing.updatedAt).getTime(),
+        existing.lastWhatsappSentAt
+          ? new Date(existing.lastWhatsappSentAt).getTime()
+          : 0
+      );
+
+      if (Date.now() - anchorMs >= 60_000) {
+        try {
+          const waRes = await dispatchTicketWhatsapp(existing, settings);
+          whatsappResent = waRes.sent;
+        } catch (waErr) {
+          console.warn(
+            "[Registration Action] Pengiriman ulang WhatsApp duplikat gagal:",
+            waErr
+          );
+        }
+      }
+
       return {
         success: true,
-        message: `Nomor WhatsApp ini sudah terdaftar atas nama ${existing.fullName} (${existing.ticketCode}). Mengalihkan ke E-Ticket Anda...`,
+        message: whatsappResent
+          ? `Tiket atas nama ${existing.fullName} (${existing.ticketCode}) ditemukan dan tautan telah dikirim ulang ke WhatsApp.`
+          : `Nomor WhatsApp ini sudah terdaftar atas nama ${existing.fullName} (${existing.ticketCode}). Mengalihkan ke E-Ticket Anda...`,
         data: {
           ticketCode: existing.ticketCode,
           existingName: existing.fullName,
           isExisting: true,
+          whatsappResent,
         },
       };
     }
@@ -120,13 +188,31 @@ export async function registerParticipantAction(
           });
 
           if (concurrent) {
+            let whatsappResent = false;
+            const anchorMs = Math.max(
+              new Date(concurrent.updatedAt).getTime(),
+              concurrent.lastWhatsappSentAt
+                ? new Date(concurrent.lastWhatsappSentAt).getTime()
+                : 0
+            );
+            if (Date.now() - anchorMs >= 60_000) {
+              try {
+                const waRes = await dispatchTicketWhatsapp(concurrent, settings);
+                whatsappResent = waRes.sent;
+              } catch {
+                // Non-blocking fallback
+              }
+            }
             return {
               success: true,
-              message:
-                "Nomor WhatsApp Anda sudah terdaftar. Mengalihkan ke E-Ticket...",
+              message: whatsappResent
+                ? `Tiket atas nama ${concurrent.fullName} (${concurrent.ticketCode}) ditemukan dan tautan telah dikirim ulang ke WhatsApp.`
+                : "Nomor WhatsApp Anda sudah terdaftar. Mengalihkan ke E-Ticket...",
               data: {
                 ticketCode: concurrent.ticketCode,
+                existingName: concurrent.fullName,
                 isExisting: true,
+                whatsappResent,
               },
             };
           }
@@ -159,31 +245,7 @@ export async function registerParticipantAction(
 
     // 5. Pengiriman E-Ticket WhatsApp secara Non-Blocking (Graceful Fallback)
     try {
-      const settingsData = {
-        eventDateDisplay:
-          settings?.eventDateDisplay ?? EVENT_DEFAULTS.eventDateDisplay,
-        eventTimeDisplay:
-          settings?.eventTimeDisplay ?? EVENT_DEFAULTS.eventTimeDisplay,
-        eventLocation: settings?.eventLocation ?? EVENT_DEFAULTS.eventLocation,
-      };
-
-      const waResult = await sendTicketWhatsapp(
-        {
-          fullName: createdParticipant.fullName,
-          ticketCode: createdParticipant.ticketCode,
-          division: createdParticipant.division,
-          generation: createdParticipant.generation,
-          whatsapp: createdParticipant.whatsapp,
-        },
-        settingsData
-      );
-
-      if (waResult.sent) {
-        await prisma.participant.update({
-          where: { id: createdParticipant.id },
-          data: { lastWhatsappSentAt: new Date() },
-        });
-      }
+      await dispatchTicketWhatsapp(createdParticipant, settings);
     } catch (waError) {
       console.warn(
         "[Registration Action] Pengiriman WhatsApp non-blocking gagal:",
@@ -273,24 +335,10 @@ export async function resendTicketWhatsappAction(
       eventLocation: settings?.eventLocation ?? EVENT_DEFAULTS.eventLocation,
     };
 
-    // 4. Kirim pesan WhatsApp
-    const result = await sendTicketWhatsapp(
-      {
-        fullName: participant.fullName,
-        ticketCode: participant.ticketCode,
-        division: participant.division,
-        generation: participant.generation,
-        whatsapp: participant.whatsapp,
-      },
-      settingsData
-    );
+    // 4. Kirim pesan WhatsApp (panggil gateway langsung tanpa dilewati)
+    const result = await dispatchTicketWhatsapp(participant, settings);
 
     if (result.sent) {
-      await prisma.participant.update({
-        where: { id: participant.id },
-        data: { lastWhatsappSentAt: new Date() },
-      });
-
       return {
         success: true,
         message: "E-Ticket berhasil dikirimkan ke nomor WhatsApp Anda!",

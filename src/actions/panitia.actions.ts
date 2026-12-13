@@ -467,3 +467,101 @@ export async function updateEventSettingsAction(
     };
   }
 }
+
+/**
+ * 6. Server Action: Kirim Ulang E-Ticket WhatsApp dari Panel Panitia
+ * - Terproteksi sesi panitia
+ * - Selalu memanggil sendTicketWhatsapp secara langsung tanpa dilewati
+ */
+export async function resendPanitiaWhatsappAction(
+  participantId: string
+): Promise<ActionResponse<{ whatsappSent: boolean }>> {
+  try {
+    await requirePanitiaSession();
+  } catch {
+    return {
+      success: false,
+      error: "Sesi panitia berakhir. Silakan login kembali.",
+    };
+  }
+
+  if (!participantId) {
+    return {
+      success: false,
+      error: "ID peserta tidak valid.",
+    };
+  }
+
+  try {
+    const [participant, settings] = await Promise.all([
+      prisma.participant.findUnique({ where: { id: participantId } }),
+      prisma.eventSettings.findUnique({ where: { id: "default" } }),
+    ]);
+
+    if (!participant) {
+      return {
+        success: false,
+        error: "Data peserta tidak ditemukan.",
+      };
+    }
+
+    if (!participant.whatsapp) {
+      return {
+        success: false,
+        error: "Peserta ini tidak memiliki nomor WhatsApp terdaftar.",
+      };
+    }
+
+    const result = await sendTicketWhatsapp(
+      {
+        fullName: participant.fullName,
+        ticketCode: participant.ticketCode,
+        division: participant.division,
+        generation: participant.generation,
+        whatsapp: participant.whatsapp,
+      },
+      {
+        eventDateDisplay:
+          settings?.eventDateDisplay ?? EVENT_DEFAULTS.eventDateDisplay,
+        eventTimeDisplay:
+          settings?.eventTimeDisplay ?? EVENT_DEFAULTS.eventTimeDisplay,
+        eventLocation: settings?.eventLocation ?? EVENT_DEFAULTS.eventLocation,
+      }
+    );
+
+    if (result.sent) {
+      await prisma.participant.update({
+        where: { id: participant.id },
+        data: { lastWhatsappSentAt: new Date() },
+      });
+      safeRevalidate("/panitia/dashboard");
+      safeRevalidate(`/tiket/${participant.ticketCode}`);
+
+      return {
+        success: true,
+        message: `E-Ticket ${participant.ticketCode} berhasil dikirim ke WhatsApp ${participant.fullName}.`,
+        data: { whatsappSent: true },
+      };
+    }
+
+    if (result.skipped) {
+      return {
+        success: false,
+        error: `Pengiriman WhatsApp dilewati: ${result.reason || "Gateway belum aktif"}`,
+      };
+    }
+
+    return {
+      success: false,
+      error:
+        result.error ||
+        "Gagal mengirim pesan WhatsApp. Periksa koneksi gateway Fonnte.",
+    };
+  } catch (error) {
+    console.error("[Resend Panitia WhatsApp Error]:", error);
+    return {
+      success: false,
+      error: "Terjadi kesalahan saat mengirim ulang pesan WhatsApp.",
+    };
+  }
+}
