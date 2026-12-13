@@ -138,7 +138,7 @@ function renderFallbackCard(logoDataUri: string | null) {
           }}
         >
           <span>Senin, 28 Desember 2026 • 09.00 WIB</span>
-          <span>SMA Negeri 1 Bantul (Ruang Yudistira)</span>
+          <span>SMA Negeri 1 Bantul (Ruang Pringgodani)</span>
         </div>
       </div>
     ),
@@ -447,7 +447,7 @@ export default async function TicketOpenGraphImage({
                   color: "#ECE8E1",
                 }}
               >
-                28 Des 2026 • Ruang Yudistira
+                28 Des 2026 • Ruang Pringgodani
               </div>
               <div
                 style={{

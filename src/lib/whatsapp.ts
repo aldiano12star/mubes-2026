@@ -29,26 +29,35 @@ export interface SendWhatsappResult {
 }
 
 /**
- * Menyusun template pesan WhatsApp resmi bertema VALORANT
+ * Menyusun template pesan WhatsApp resmi MUBES SABA EXPLOIT 2026
  */
 export function composeTicketWhatsappMessage(
   participant: WhatsappParticipantData,
   settings: WhatsappSettingsData,
   appUrl: string
 ): string {
+  const eventDate = settings.eventDateDisplay || "Senin, 28 Desember 2026";
+  const eventTime = settings.eventTimeDisplay || "09.00 WIB – Selesai";
+  const eventLocation =
+    settings.eventLocation || "SMA Negeri 1 Bantul (Ruang Pringgodani)";
+
   return (
-    `*E-TICKET MUBES SABA EXPLOIT 2026*\n\n` +
-    `Halo *${participant.fullName}*!\n` +
-    `Konfirmasi kehadiranmu telah tercatat.\n\n` +
-    `• *Kode Tiket:* ${participant.ticketCode}\n` +
-    `• *Divisi / Gen:* ${participant.division} • ${participant.generation}\n` +
-    `• *Tanggal:* ${settings.eventDateDisplay}\n` +
-    `• *Waktu:* ${settings.eventTimeDisplay}\n` +
-    `• *Lokasi:* ${settings.eventLocation}\n\n` +
-    `Buka & unduh E-Ticket QR kamu melalui tautan berikut untuk ditunjukkan saat registrasi di lokasi:\n` +
+    `*KONFIRMASI KEHADIRAN • MUBES SABA EXPLOIT 2026*\n` +
+    `_One Vision, Timeless Memories_\n\n` +
+    `Halo *${participant.fullName}*,\n` +
+    `Registrasi kehadiranmu telah tercatat. Berikut detail akses resmimu:\n\n` +
+    `• *Kode Tiket:* \`${participant.ticketCode}\`\n` +
+    `• *Identitas:* ${participant.generation} • ${participant.division}\n` +
+    `• *Pass:* Radiant Pass (Rp 20.000 — bayar di lokasi)\n\n` +
+    `*WAKTU & LOKASI ACARA*\n` +
+    `• *Hari/Tanggal:* ${eventDate}\n` +
+    `• *Waktu:* ${eventTime}\n` +
+    `• *Tempat:* ${eventLocation}\n\n` +
+    `*AKSES E-TICKET QR RESMI*\n` +
+    `Buka tautan berikut dan tunjukkan kode QR saat registrasi ulang di lokasi:\n` +
     `${appUrl}/tiket/${participant.ticketCode}\n\n` +
-    `Sampai jumpa di Ruang Yudistira!\n` +
-    `— Panitia Mubes Saba ExploIT`
+    `Sampai jumpa di Ruang Pringgodani!\n` +
+    `— Panitia Mubes Saba ExploIT 2026`
   );
 }
 
@@ -71,7 +80,7 @@ export async function sendTicketWhatsapp(
   }
 
   const appUrl = (
-    process.env.NEXT_PUBLIC_APP_URL || "http://localhost:3000"
+    process.env.NEXT_PUBLIC_APP_URL || "https://mubes-2026.vercel.app"
   ).replace(/\/$/, "");
 
   const fonnteToken = process.env.FONNTE_TOKEN?.trim() || "";

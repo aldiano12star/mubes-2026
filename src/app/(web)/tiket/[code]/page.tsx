@@ -38,7 +38,7 @@ export async function generateMetadata({
   if (!participant) {
     const fallbackTitle = `E-Ticket ${normalizedCode} — Mubes Saba ExploIT 2026`;
     const fallbackDescription =
-      "Kartu E-Ticket Resmi Musyawarah Besar Saba ExploIT 2026 • Senin, 28 Desember 2026 • SMA Negeri 1 Bantul (Ruang Yudistira).";
+      "Kartu E-Ticket Resmi Musyawarah Besar Saba ExploIT 2026 • Senin, 28 Desember 2026 • SMA Negeri 1 Bantul (Ruang Pringgodani).";
 
     return {
       title: fallbackTitle,
@@ -59,7 +59,7 @@ export async function generateMetadata({
   }
 
   const title = `E-Ticket ${participant.fullName} (${participant.ticketCode}) — Mubes Saba ExploIT 2026`;
-  const description = `Tiket Resmi Peserta • ${participant.generation} • ${participant.division} | Senin, 28 Desember 2026 • SMA Negeri 1 Bantul (Ruang Yudistira)`;
+  const description = `Tiket Resmi Peserta • ${participant.generation} • ${participant.division} | Senin, 28 Desember 2026 • SMA Negeri 1 Bantul (Ruang Pringgodani)`;
 
   return {
     title,
@@ -170,7 +170,7 @@ export default async function TicketPage({
               STATUS: TERVERIFIKASI HADIR
             </h2>
             <p className="font-sans text-xs text-ink-muted leading-relaxed mt-0.5">
-              Peserta telah berhasil melakukan pemindaian kehadiran di meja registrasi Ruang Yudistira
+              Peserta telah berhasil melakukan pemindaian kehadiran di meja registrasi Ruang Pringgodani
               {participant.checkedInAt && (
                 <> pada pukul{" "}
                   <strong className="text-ink font-mono tabular-nums">
@@ -200,7 +200,7 @@ export default async function TicketPage({
                   <strong className="text-ink font-mono">
                     +{participant.whatsapp}
                   </strong>
-                  ). Simpan atau unduh kartu tiket di bawah ini untuk ditunjukkan saat tiba di Ruang Yudistira.
+                  ). Simpan atau unduh kartu tiket di bawah ini untuk ditunjukkan saat tiba di Ruang Pringgodani.
                 </>
               ) : (
                 <>
@@ -497,7 +497,7 @@ export default async function TicketPage({
                 {participant.ticketCode}
               </div>
               <div className="font-condensed text-[11px] tracking-widest text-ink-muted uppercase font-bold">
-                TUNJUKKAN PADA MEJA REGISTRASI RUANG YUDISTIRA
+                TUNJUKKAN PADA MEJA REGISTRASI RUANG PRINGGODANI
               </div>
               <div className="font-mono text-[10px] tracking-[0.16em] text-[#00E5FF] uppercase font-bold">
                 ⊕ [ SCAN TO VERIFY ENTRY ] ⊕
@@ -525,7 +525,7 @@ export default async function TicketPage({
                     SMA NEGERI 1 BANTUL
                   </span>
                   <span className="font-mono text-[10px] text-ink-muted block mt-0.5 leading-snug">
-                    RUANG YUDISTIRA (LANTAI 2) • JL. KHA WAKHID HASYIM 99, BANTUL
+                    RUANG PRINGGODANI • JL. KHA WAKHID HASYIM 99, BANTUL
                   </span>
                 </div>
               </div>

@@ -416,7 +416,7 @@ export default async function OpenGraphImage() {
                 color: "#ECE8E1",
               }}
             >
-              SMA Negeri 1 Bantul (Ruang Yudistira)
+              SMA Negeri 1 Bantul (Ruang Pringgodani)
             </div>
           </div>
 

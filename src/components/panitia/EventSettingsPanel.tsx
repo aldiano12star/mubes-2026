@@ -331,7 +331,7 @@ export function EventSettingsPanel({
               required
               value={eventLocation}
               onChange={(e) => setEventLocation(e.target.value)}
-              placeholder="SMA Negeri 1 Bantul (Ruang Yudistira)"
+              placeholder="SMA Negeri 1 Bantul (Ruang Pringgodani)"
               className="w-full min-h-[44px] px-3.5 py-2 bg-zinc-950 border border-zinc-800 rounded-lg hover:border-zinc-700 focus:border-rose-500 focus:outline-hidden text-zinc-100 text-xs transition-colors"
             />
           </div>
@@ -417,7 +417,7 @@ export function EventSettingsPanel({
               required
               value={contactWhatsapp}
               onChange={(e) => setContactWhatsapp(e.target.value)}
-              placeholder="6281234567890"
+              placeholder="6289510228982"
               className="w-full min-h-[44px] px-3.5 py-2 bg-zinc-950 border border-zinc-800 rounded-lg hover:border-zinc-700 focus:border-rose-500 focus:outline-hidden text-zinc-100 font-mono text-xs transition-colors"
             />
           </div>

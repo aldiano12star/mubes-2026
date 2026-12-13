@@ -50,13 +50,13 @@ model EventSettings {
   eventDateIso       String   @default("2026-12-28T09:00:00+07:00")
   eventDateDisplay   String   @default("Senin, 28 Desember 2026")
   eventTimeDisplay   String   @default("09.00 WIB – Selesai")
-  eventLocation      String   @default("SMA Negeri 1 Bantul (Ruang Yudistira)")
+  eventLocation      String   @default("SMA Negeri 1 Bantul (Ruang Pringgodani)")
   entryFeeLabel      String   @default("RADIANT PASS")
   entryFeeAmount     String   @default("Rp 20.000")
   entryFeeNote       String   @default("HTM Peserta • Termasuk Konsumsi & Merchandise")
   rundownJson        Json     // Array objek: [{ "time": "07.30 - 08.00", "title": "...", "description": "..." }]
   contactName        String   @default("Isyana Latifah")
-  contactWhatsapp    String   @default("6281234567890")
+  contactWhatsapp    String   @default("6289510228982")
   isRegistrationOpen Boolean  @default(true)
   updatedAt          DateTime @updatedAt
 }

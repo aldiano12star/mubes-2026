@@ -220,7 +220,7 @@ export function HeroBriefing({
               <div className="hero-tagline flex items-center gap-3">
                 <span className="w-8 h-[2px] bg-brand shrink-0" />
                 <span className="font-condensed font-bold text-xs tracking-[0.24em] text-brand uppercase">
-                  SMAN 1 BANTUL • RUANG YUDISTIRA
+                  SMAN 1 BANTUL • RUANG PRINGGODANI
                 </span>
                 <span className="h-px flex-1 bg-edge/60" />
               </div>

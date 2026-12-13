@@ -109,7 +109,7 @@ export function TicketActions({ ticketCode, hasWhatsapp }: TicketActionsProps) {
               await navigator.share({
                 files: [file],
                 title: "E-Ticket Mubes Saba ExploIT 2026",
-                text: `E-Ticket Resmi Mubes Saba ExploIT 2026 (${ticketCode}) — Ruang Yudistira, SMAN 1 Bantul.`,
+                text: `E-Ticket Resmi Mubes Saba ExploIT 2026 (${ticketCode}) — Ruang Pringgodani, SMAN 1 Bantul.`,
               });
               return;
             }

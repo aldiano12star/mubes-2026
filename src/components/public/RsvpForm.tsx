@@ -207,7 +207,7 @@ export function RsvpForm({
               PENDAFTARAN ONLINE TELAH DITUTUP
             </h3>
             <p className="font-sans text-sm text-ink-muted leading-relaxed max-w-xl mx-auto">
-              Pendaftaran online ditutup. Silakan datang langsung ke Ruang Yudistira SMAN 1 Bantul pada hari-H untuk registrasi On-The-Spot (OTS).
+              Pendaftaran online ditutup. Silakan datang langsung ke Ruang Pringgodani SMAN 1 Bantul pada hari-H untuk registrasi On-The-Spot (OTS).
             </p>
           </div>
         </div>

@@ -690,7 +690,7 @@ export async function GET(
                 letterSpacing: "1.5px",
               }}
             >
-              TUNJUKKAN PADA MEJA REGISTRASI RUANG YUDISTIRA
+              TUNJUKKAN PADA MEJA REGISTRASI RUANG PRINGGODANI
             </div>
 
             <div
@@ -741,7 +741,7 @@ export async function GET(
                   SMA NEGERI 1 BANTUL
                 </div>
                 <div style={{ display: "flex", fontSize: "11px", fontFamily: "monospace", color: "#8B97A4", textAlign: "right" }}>
-                  RUANG YUDISTIRA (LANTAI 2) • JL. KHA WAKHID HASYIM 99, BANTUL
+                  RUANG PRINGGODANI • JL. KHA WAKHID HASYIM 99, BANTUL
                 </div>
               </div>
             </div>

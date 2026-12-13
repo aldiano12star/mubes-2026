@@ -45,8 +45,8 @@ const VENUE_PINS: VenuePin[] = [
     code: "A",
     pinLabel: "ACARA",
     pillLabel: "Tempat Acara",
-    title: "SITE A • RUANG YUDISTIRA",
-    subtitle: "Site A • Ruang Yudistira (Gedung Utama Lantai 2).",
+    title: "SITE A • RUANG PRINGGODANI",
+    subtitle: "Site A • Ruang Pringgodani.",
     color: "#00E5FF",
     dotClass: "bg-[#00E5FF]",
     badgeClass: "border-[#00E5FF] bg-[#00E5FF] text-[#0F1923]",
@@ -329,7 +329,7 @@ export function EventBriefingSection({
               <div className="flex items-center gap-2">
                 <Crosshair className="w-4 h-4 text-[#00E5FF] animate-spin-slow" />
                 <span className="font-condensed font-bold text-xs tracking-[0.2em] text-white uppercase">
-                  SEKTOR: SMAN 1 BANTUL • RUANG YUDISTIRA
+                  SEKTOR: SMAN 1 BANTUL • RUANG PRINGGODANI
                 </span>
               </div>
               <div className="flex items-center gap-2">
@@ -472,7 +472,7 @@ export function EventBriefingSection({
                       DENAH SEKOLAH
                     </span>
                     <span className="font-mono text-[10px] text-[#FF4655]">
-                      RUANG YUDISTIRA
+                      RUANG PRINGGODANI
                     </span>
                   </div>
 

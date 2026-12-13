@@ -159,7 +159,7 @@ export const VALORANT_WEAPONS = {
 
 export const VALORANT_MAP_ASCENT = {
   name: "Ascent",
-  location: "Venice, Italy (Venue: Ruang Yudistira SMAN 1 Bantul)",
+  location: "Venice, Italy (Venue: Ruang Pringgodani SMAN 1 Bantul)",
   splash: "/images/valorant/map-ascent-splash.png",
   minimap: "/images/valorant/map-ascent-minimap.png",
 } as const;

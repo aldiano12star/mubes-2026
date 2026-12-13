@@ -5,6 +5,7 @@ import Image from "next/image";
 import { motion } from "motion/react";
 import { MessageSquare, ChevronRight } from "lucide-react";
 import { EVENT_DEFAULTS } from "@/lib/constants";
+import { formatWhatsappDisplay } from "@/lib/utils";
 
 interface HumasContactCardProps {
   contactName?: string;
@@ -57,7 +58,7 @@ export function HumasContactCard({
           {contactName}
         </p>
         <p className="font-mono text-xs text-white/80 tabular-nums">
-          +{cleanContactWhatsapp}
+          {formatWhatsappDisplay(cleanContactWhatsapp)}
         </p>
       </div>
 

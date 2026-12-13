@@ -9,6 +9,7 @@ import {
   ExternalLink,
 } from "lucide-react";
 import { EVENT_DEFAULTS } from "@/lib/constants";
+import { formatWhatsappDisplay } from "@/lib/utils";
 
 function InstagramIcon({ className }: { className?: string }) {
   return (
@@ -127,7 +128,7 @@ export function WebFooter() {
               </div>
               <div className="flex items-center gap-2 text-ink-muted font-mono text-[11px]">
                 <Clock className="h-3.5 w-3.5 text-ink-subtle shrink-0" />
-                <span>{EVENT_DEFAULTS.eventTimeDisplay} (Ruang Yudistira)</span>
+                <span>{EVENT_DEFAULTS.eventTimeDisplay} (Ruang Pringgodani)</span>
               </div>
             </div>
 
@@ -156,7 +157,7 @@ export function WebFooter() {
                 <div className="flex items-center gap-2 min-w-0">
                   <MessageCircle className="h-4 w-4 text-[#00E5FF] shrink-0" />
                   <span className="font-mono text-xs truncate">
-                    Humas (+{EVENT_DEFAULTS.contactWhatsapp})
+                    Humas ({formatWhatsappDisplay(EVENT_DEFAULTS.contactWhatsapp)})
                   </span>
                 </div>
                 <ExternalLink className="h-3.5 w-3.5 text-ink-subtle group-hover:text-white transition-colors shrink-0" />

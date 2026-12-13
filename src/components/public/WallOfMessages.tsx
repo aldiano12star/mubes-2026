@@ -51,52 +51,37 @@ export function WallOfMessages({ messages }: WallOfMessagesProps) {
     return () => ctx.revert();
   }, []);
 
-  // Periksa apakah ada pesan dari alumni generasi 1 sampai 13
-  const hasSeniorAlumni = useMemo(() => {
-    return messages.some((m) => {
-      const match = m.generation.match(/\d+/);
-      if (!match) return false;
-      const num = parseInt(match[0], 10);
-      return num >= 1 && num <= 13;
+  // Ekstrak generasi unik yang benar-benar memiliki pesan tampil (non-anonim), urut terbesar -> terkecil
+  const filterTabs = useMemo(() => {
+    const uniqueGens = Array.from(
+      new Set(
+        messages
+          .filter((item) => !item.isAnonymous && item.generation.trim().length > 0)
+          .map((item) => item.generation.trim())
+      )
+    );
+
+    uniqueGens.sort((a, b) => {
+      const numA = parseInt(a.match(/\d+/)?.[0] ?? "0", 10);
+      const numB = parseInt(b.match(/\d+/)?.[0] ?? "0", 10);
+      if (numB !== numA) return numB - numA;
+      return a.localeCompare(b);
     });
+
+    return ["Semua", ...uniqueGens];
   }, [messages]);
 
-  const filterTabs = useMemo(() => {
-    const defaultTabs = [
-      "Semua",
-      "Gen 21",
-      "Gen 20",
-      "Gen 19",
-      "Gen 18",
-      "Gen 17",
-      "Gen 16",
-      "Gen 15",
-      "Gen 14",
-    ];
-    if (hasSeniorAlumni) {
-      defaultTabs.push("Alumni Senior (Gen 1–13)");
-    }
-    return defaultTabs;
-  }, [hasSeniorAlumni]);
+  const activeTab = filterTabs.includes(selectedGen) ? selectedGen : "Semua";
 
   // Derived state murni tanpa duplikasi ke useState terpisah
   const filteredMessages = useMemo(() => {
-    if (selectedGen === "Semua") {
+    if (activeTab === "Semua") {
       return messages;
     }
-    if (selectedGen === "Alumni Senior (Gen 1–13)") {
-      return messages.filter((item) => {
-        if (item.isAnonymous) return false;
-        const match = item.generation.match(/\d+/);
-        if (!match) return false;
-        const num = parseInt(match[0], 10);
-        return num >= 1 && num <= 13;
-      });
-    }
     return messages.filter(
-      (item) => !item.isAnonymous && item.generation === selectedGen
+      (item) => !item.isAnonymous && item.generation.trim() === activeTab
     );
-  }, [messages, selectedGen]);
+  }, [messages, activeTab]);
 
   const formatDate = (dateInput: string | Date) => {
     try {
@@ -150,39 +135,46 @@ export function WallOfMessages({ messages }: WallOfMessagesProps) {
             </div>
           </div>
 
-          {/* Tab Filter Generasi */}
-          <div className="space-y-2">
-            <span className="font-condensed font-bold text-[11px] tracking-[0.2em] text-ink-subtle uppercase block">
-              FILTER GENERASI
-            </span>
-            <div
-              role="tablist"
-              aria-label="Filter Wall of Messages"
-              className="flex flex-wrap items-center gap-2"
-            >
-              {filterTabs.map((tab) => {
-                const isActive = selectedGen === tab;
-                return (
-                  <motion.button
-                    key={tab}
-                    type="button"
-                    role="tab"
-                    aria-selected={isActive}
-                    whileTap={{ scale: 0.96 }}
-                    transition={{ type: "spring", stiffness: 420, damping: 28 }}
-                    onClick={() => setSelectedGen(tab)}
-                    className={`min-h-[44px] px-4 py-2 text-xs font-condensed uppercase tracking-wider valo-chamfer-sm border transition-colors cursor-pointer flex items-center gap-1.5 ${
-                      isActive
-                        ? "bg-brand text-white border-brand font-bold shadow-xs"
-                        : "bg-[#0F1923] border-edge text-ink-muted hover:text-white hover:border-edge-strong"
-                    }`}
-                  >
-                    <span>{tab}</span>
-                  </motion.button>
-                );
-              })}
+          {/* Tab Filter Generasi (hanya tampil jika ada pesan masuk) */}
+          {messages.length > 0 && (
+            <div className="space-y-2">
+              <span className="font-condensed font-bold text-[11px] tracking-[0.2em] text-ink-subtle uppercase block">
+                FILTER GENERASI
+              </span>
+              <div
+                role="tablist"
+                aria-label="Filter Wall of Messages"
+                className="flex flex-wrap items-center gap-2"
+              >
+                {filterTabs.map((tab) => {
+                  const isActive = activeTab === tab;
+                  return (
+                    <motion.button
+                      key={tab}
+                      type="button"
+                      role="tab"
+                      aria-selected={isActive}
+                      whileTap={{ scale: 0.96 }}
+                      transition={{ type: "spring", stiffness: 420, damping: 28 }}
+                      onClick={() => setSelectedGen(tab)}
+                      className={`min-h-[44px] px-4 py-2 text-xs font-condensed uppercase tracking-wider whitespace-nowrap valo-chamfer-sm border transition-colors cursor-pointer flex items-center gap-1.5 ${
+                        isActive
+                          ? "bg-brand text-white border-brand font-bold shadow-xs"
+                          : "bg-[#0F1923] border-edge text-ink-muted hover:text-white hover:border-edge-strong"
+                      }`}
+                    >
+                      <span>{tab}</span>
+                      {tab === "Semua" && messages.length > 0 && (
+                        <span className="font-mono text-[11px] tabular-nums opacity-85">
+                          ({messages.length})
+                        </span>
+                      )}
+                    </motion.button>
+                  );
+                })}
+              </div>
             </div>
-          </div>
+          )}
 
           {/* Daftar Pesan Grid */}
           {filteredMessages.length > 0 ? (
@@ -282,8 +274,16 @@ export function WallOfMessages({ messages }: WallOfMessagesProps) {
                 BELUM ADA PESAN
               </h4>
               <p className="font-sans text-xs text-ink-muted max-w-md mx-auto leading-relaxed">
-                Belum ada pesan untuk generasi{" "}
-                <strong className="text-brand">{selectedGen}</strong>. Kirimkan pesan Anda melalui formulir di atas!
+                {messages.length === 0 ? (
+                  <>
+                    Belum ada pesan masuk. Jadilah yang pertama mengirimkan pesan dan harapan untuk Mubes Saba ExploIT 2026 melalui formulir di atas!
+                  </>
+                ) : (
+                  <>
+                    Belum ada pesan untuk generasi{" "}
+                    <strong className="text-brand">{activeTab}</strong>. Kirimkan pesan Anda melalui formulir di atas!
+                  </>
+                )}
               </p>
             </div>
           )}

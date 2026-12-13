@@ -1,6 +1,6 @@
 /**
  * Single Source of Truth untuk Konstanta Domain MUBES SABA EXPLOIT 2026
- * Protocol: VALORANT — SABA EXPLOIT (@sabaexploit) SMA Negeri 1 Bantul
+ * MUBES 2026 — SABA EXPLOIT (@sabaexploit) SMA Negeri 1 Bantul
  */
 
 export const DIVISIONS = [
@@ -81,11 +81,11 @@ export const EVENT_DEFAULTS = {
   eventDateIso: "2026-12-28T09:00:00+07:00",
   eventDateDisplay: "Senin, 28 Desember 2026",
   eventTimeDisplay: "09.00 WIB – Selesai",
-  eventLocation: "SMA Negeri 1 Bantul (Ruang Yudistira)",
+  eventLocation: "SMA Negeri 1 Bantul (Ruang Pringgodani)",
   venueAddress: "Jl. KHA Wakhid Hasyim 99, Bantul",
   entryFeeLabel: "RADIANT PASS",
   entryFeeAmount: "Rp 20.000",
   entryFeeNote: "HTM Peserta • Termasuk Konsumsi & Merchandise",
   contactName: "Isyana Latifah",
-  contactWhatsapp: "6281234567890",
+  contactWhatsapp: "6289510228982",
 } as const;
