@@ -1,6 +1,6 @@
 import { ImageResponse } from "next/og";
 import sharp from "sharp";
-import { getSabaLogoDataUri, getAscentMapDataUri } from "@/lib/og";
+import { getSabaLogoDataUri, getSchoolPhotoDataUri } from "@/lib/og";
 
 export const alt =
   "Musyawarah Besar Saba ExploIT 2026 — One Vision, Timeless Memories";
@@ -12,7 +12,7 @@ export const contentType = "image/png";
 
 export default async function OpenGraphImage() {
   const logoDataUri = getSabaLogoDataUri();
-  const mapDataUri = getAscentMapDataUri();
+  const schoolPhotoDataUri = getSchoolPhotoDataUri();
 
   const imageResponse = new ImageResponse(
     (
@@ -31,10 +31,10 @@ export default async function OpenGraphImage() {
           overflow: "hidden",
         }}
       >
-        {/* Background Peta Taktis Ascent */}
-        {mapDataUri && (
+        {/* Background Foto Udara SMA Negeri 1 Bantul */}
+        {schoolPhotoDataUri && (
           <img
-            src={mapDataUri}
+            src={schoolPhotoDataUri}
             alt=""
             style={{
               position: "absolute",
@@ -47,7 +47,7 @@ export default async function OpenGraphImage() {
           />
         )}
 
-        {/* Lapisan Gelap Pekat + Grid Taktis Halus */}
+        {/* Lapisan Gradasi Gelap agar Gedung Sekolah Tetap Terlihat Jelas */}
         <div
           style={{
             position: "absolute",
@@ -55,10 +55,8 @@ export default async function OpenGraphImage() {
             left: 0,
             right: 0,
             bottom: 0,
-            backgroundColor: "rgba(15, 25, 35, 0.84)",
             backgroundImage:
-              "linear-gradient(to right, rgba(236, 232, 225, 0.04) 1px, transparent 1px), linear-gradient(to bottom, rgba(236, 232, 225, 0.04) 1px, transparent 1px)",
-            backgroundSize: "40px 40px",
+              "linear-gradient(135deg, rgba(15,25,35,0.88) 0%, rgba(15,25,35,0.72) 55%, rgba(15,25,35,0.90) 100%)",
             display: "flex",
           }}
         />

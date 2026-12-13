@@ -212,36 +212,42 @@ export default async function TicketPage({
         </div>
       )}
 
-      {/* ── KARTU VISUAL VALORANT TACTICAL BOARDING PASS (DIBUNGKUS TILT 3D CLIENT) ── */}
+      {/* ── KARTU VISUAL VALORANT TACTICAL BOARDING PASS (SESUAI REFERENSI) ── */}
       <TiltTicketCard>
-        <div className="relative border-2 border-[#2A3B4C] hover:border-brand/60 transition-colors bg-[#0A1118] valo-chamfer overflow-hidden shadow-2xl flex flex-col">
-          {/* Garis Aksen Ganda Atas: Merah & Cyan Neon */}
+        <div
+          className="relative border-2 border-[#2A3B4C] hover:border-brand/60 transition-colors bg-[#0F1923] valo-chamfer overflow-hidden shadow-2xl flex flex-col"
+          style={{
+            backgroundImage:
+              "linear-gradient(to right, rgba(236, 232, 225, 0.03) 1px, transparent 1px), linear-gradient(to bottom, rgba(236, 232, 225, 0.03) 1px, transparent 1px)",
+            backgroundSize: "32px 32px",
+          }}
+        >
+          {/* Garis Aksen Ganda Atas: Merah 50% & Cyan 50% */}
           <div aria-hidden="true" className="h-1.5 flex w-full">
-            <span className="w-3/5 h-full bg-[#FF4655]" />
-            <span className="w-2/5 h-full bg-[#00E5FF]" />
+            <span className="w-1/2 h-full bg-[#FF4655]" />
+            <span className="w-1/2 h-full bg-[#00E5FF]" />
           </div>
 
           {/* Corner Brackets Taktis */}
           <div
             aria-hidden="true"
-            className="absolute top-3 left-3 w-3.5 h-3.5 border-t-2 border-l-2 border-[#FF4655] pointer-events-none z-20"
+            className="absolute top-3.5 left-3.5 w-4 h-4 border-t-2 border-l-2 border-[#FF4655] pointer-events-none z-20"
           />
           <div
             aria-hidden="true"
-            className="absolute top-3 right-3 w-3.5 h-3.5 border-t-2 border-r-2 border-[#00E5FF] pointer-events-none z-20"
+            className="absolute top-3.5 right-3.5 w-4 h-4 border-t-2 border-r-2 border-[#00E5FF] pointer-events-none z-20"
           />
           <div
             aria-hidden="true"
-            className="absolute bottom-3 left-3 w-3.5 h-3.5 border-b-2 border-l-2 border-[#00E5FF] pointer-events-none z-20"
+            className="absolute bottom-3.5 left-3.5 w-4 h-4 border-b-2 border-l-2 border-[#FF4655] pointer-events-none z-20"
           />
           <div
             aria-hidden="true"
-            className="absolute bottom-3 right-3 w-3.5 h-3.5 border-b-2 border-r-2 border-[#FF4655] pointer-events-none z-20"
+            className="absolute bottom-3.5 right-3.5 w-4 h-4 border-b-2 border-r-2 border-[#00E5FF] pointer-events-none z-20"
           />
 
-          {/* ── 1. TOP HEADER: LOGO (KIRI) • EVENT PROTOCOL (TENGAH) • RADIANT PASS (KANAN) ── */}
-          <div className="px-5 sm:px-6 pt-6 pb-4 flex flex-wrap sm:flex-nowrap items-center justify-between gap-3 border-b border-[#243545] bg-[#111A24]/95">
-            {/* Kiri: Logo Resmi Saba ExploIT + Identitas Mubes */}
+          {/* ── 1. HEADER ATAS: LOGO (KIRI) • EVENT MUBES (TENGAH) • RADIANT PASS (KANAN) ── */}
+          <div className="px-5 sm:px-6 pt-6 pb-4 flex flex-wrap sm:flex-nowrap items-center justify-between gap-3 border-b border-[#243545] bg-[#0B131C]/90">
             <div className="flex items-center gap-3 min-w-0">
               <div className="relative h-10 w-10 sm:h-11 sm:w-11 shrink-0">
                 <Image
@@ -257,103 +263,153 @@ export default async function TicketPage({
                 <span className="font-display font-bold text-base sm:text-lg text-ink tracking-wider uppercase leading-none">
                   MUBES 2026
                 </span>
-                <span className="font-condensed font-semibold text-[10px] text-[#FF4655] tracking-[0.14em] uppercase mt-1 truncate">
+                <span className="font-condensed font-semibold text-[10px] text-ink-subtle tracking-[0.14em] uppercase mt-1 truncate">
                   {eventSubtitle}
                 </span>
               </div>
             </div>
 
-            {/* Tengah: Badge EVENT PROTOCOL // SABA EXPLOIT */}
-            <div className="hidden sm:flex items-center px-2.5 py-1 bg-[#0F1923] border border-[#2A3B4C] font-mono text-[10px] font-bold text-[#ECE8E1] tracking-[0.14em] uppercase whitespace-nowrap shrink-0">
-              EVENT PROTOCOL // SABA EXPLOIT
+            <div className="hidden sm:flex items-center px-2.5 py-1 bg-[#0F1923] border border-[#2A3B4C] font-mono text-[10px] font-bold text-[#ECE8E1] tracking-[0.12em] uppercase whitespace-nowrap shrink-0">
+              EVENT MUBES // SABA EXPLOIT
             </div>
 
-            {/* Kanan: Badge Resmi HTM */}
-            <div className="flex items-center gap-2 shrink-0">
-              <div className="px-3 py-1 bg-[#00E5FF]/10 border border-[#00E5FF]/50 text-[#00E5FF] font-mono text-[11px] font-bold tracking-wider uppercase whitespace-nowrap">
+            <div className="flex items-center shrink-0">
+              <div className="px-3 py-1.5 bg-[#00E5FF]/15 border border-[#00E5FF]/70 text-[#00E5FF] font-mono text-[11px] font-bold tracking-wider uppercase whitespace-nowrap shadow-[0_0_12px_rgba(0,229,255,0.2)]">
                 {entryFeeLabel.toUpperCase()} • {entryFeeAmount.toUpperCase()}
               </div>
             </div>
           </div>
 
-          {/* ── 2. META SUB-HEADER ── */}
-          <div className="px-5 sm:px-6 py-3 bg-[#0D1620] border-b border-[#243545] flex flex-col sm:flex-row sm:items-center justify-between gap-1.5">
-            <div className="flex flex-col min-w-0">
-              <span className="font-mono font-bold text-[11px] text-[#ECE8E1] tracking-[0.18em] uppercase truncate">
-                OFFICIAL EVENT ACCESS PASS // BOARDING PASS
-              </span>
-              <span className="font-mono text-[10px] text-ink-subtle tracking-[0.12em] uppercase truncate mt-0.5">
-                [SABA EXPLOIT • SMA NEGERI 1 BANTUL • GEN 1 - GEN 21]
-              </span>
+          {/* ── 2. SUB-HEADER & GARIS ARSIR DIAGONAL ── */}
+          <div className="px-5 sm:px-6 pt-4 pb-3 space-y-2 border-b border-[#243545]/70">
+            <div className="font-display font-bold text-base sm:text-xl text-[#ECE8E1] tracking-[0.06em] uppercase">
+              OFFICIAL EVENT ACCESS PASS // BOARDING PASS
             </div>
-            <span className="font-mono font-bold text-[10px] text-[#00E5FF] tracking-[0.14em] uppercase whitespace-nowrap shrink-0">
-              LEVEL: 2026 • ACCESS: UNRESTRICTED
-            </span>
+            <div className="font-mono text-[10px] sm:text-[11px] text-ink-subtle tracking-[0.12em] uppercase">
+              [SABA EXPLOIT • SMA NEGERI 1 BANTUL • GEN 1 - GEN 21]
+            </div>
+            <div className="flex items-center justify-between gap-3 pt-1">
+              <span className="font-mono font-bold text-[10px] text-ink-muted tracking-[0.14em] uppercase whitespace-nowrap">
+                LEVEL: 2026 • ACCESS: UNRESTRICTED
+              </span>
+              <div
+                aria-hidden="true"
+                className="h-2.5 flex-1 max-w-[220px] opacity-80"
+                style={{
+                  backgroundImage:
+                    "repeating-linear-gradient(-55deg, #2A3B4C, #2A3B4C 4px, transparent 4px, transparent 8px, #FF4655 8px, #FF4655 12px, transparent 12px, transparent 16px)",
+                }}
+              />
+            </div>
           </div>
 
-          {/* ── 3. NAMEPLATE PLAYER & STATUS BAR ── */}
+          {/* ── 3. NAMEPLATE PESERTA BERSUDUT POTONG (CHAMFERED) + BAR MERAH ── */}
           <div className="p-5 sm:p-7 space-y-4">
-            {/* Kotak Gelap dengan Bracket Bersudut Taktis */}
-            <div className="relative p-3 sm:p-4 bg-[#111A24] border border-[#243545]">
+            <div className="relative p-3 sm:p-4 bg-[#111A24] border border-[#2A3B4C]">
+              {/* 4 Crosshair (⊕) di Keempat Sudut Bingkai */}
               <span
                 aria-hidden="true"
-                className="absolute top-0 left-0 w-2.5 h-2.5 border-t-2 border-l-2 border-[#FF4655]"
-              />
+                className="absolute top-1 left-1.5 font-mono text-xs text-ink-subtle select-none"
+              >
+                ⊕
+              </span>
               <span
                 aria-hidden="true"
-                className="absolute top-0 right-0 w-2.5 h-2.5 border-t-2 border-r-2 border-[#00E5FF]"
-              />
+                className="absolute top-1 right-1.5 font-mono text-xs text-ink-subtle select-none"
+              >
+                ⊕
+              </span>
               <span
                 aria-hidden="true"
-                className="absolute bottom-0 left-0 w-2.5 h-2.5 border-b-2 border-l-2 border-[#00E5FF]"
-              />
+                className="absolute bottom-1 left-1.5 font-mono text-xs text-ink-subtle select-none"
+              >
+                ⊕
+              </span>
               <span
                 aria-hidden="true"
-                className="absolute bottom-0 right-0 w-2.5 h-2.5 border-b-2 border-r-2 border-[#FF4655]"
-              />
+                className="absolute bottom-1 right-1.5 font-mono text-xs text-ink-subtle select-none"
+              >
+                ⊕
+              </span>
 
-              {/* Pelat Krem #ECE8E1 dengan Teks Hitam Tebal #0F1923 */}
-              <div className="w-full bg-[#ECE8E1] px-4 py-3.5 text-[#0F1923] font-display font-black text-2xl sm:text-3xl tracking-wide uppercase truncate text-center shadow-md">
+              {/* Pelat Krem #ECE8E1 Bersudut Potong (Chamfered) */}
+              <div className="w-full bg-[#ECE8E1] valo-chamfer-sm px-4 py-4 text-[#0F1923] font-display font-black text-2xl sm:text-4xl tracking-wide uppercase truncate text-center shadow-md">
                 {participant.fullName.toUpperCase()}
               </div>
 
-              {/* Bar Bawah: Pita Merah #FF4655 */}
-              <div className="w-full bg-[#FF4655] px-4 py-2 flex flex-wrap sm:flex-nowrap items-center justify-between gap-2 font-mono text-xs text-white font-bold min-w-0">
-                <div className="flex items-center gap-2 min-w-0 truncate">
-                  <span className="uppercase tracking-wider truncate">
-                    {participant.generation.toUpperCase()} • {participant.division.toUpperCase()}
+              {/* Bar Merah #FF4655 + Sub-bar Gelap */}
+              <div className="w-full bg-[#FF4655] px-4 py-2 flex items-center justify-center gap-2 font-mono text-xs sm:text-sm text-white font-black tracking-wider uppercase">
+                <span className="truncate">
+                  {participant.generation.toUpperCase()} • {participant.division.toUpperCase()}
+                </span>
+                {participant.isOnTheSpot && (
+                  <span className="px-1.5 py-0.5 bg-[#0F1923] text-[#F59E0B] text-[10px] font-black uppercase shrink-0">
+                    OTS
                   </span>
-                  {participant.isOnTheSpot && (
-                    <span className="px-1.5 py-0.5 bg-[#0F1923] text-[#F59E0B] text-[10px] font-black uppercase shrink-0">
-                      OTS
-                    </span>
-                  )}
-                </div>
-                <span className="text-[10px] tracking-[0.14em] uppercase text-white/90 whitespace-nowrap shrink-0">
-                  DEPT: TECH / REG: ACTIVE
+                )}
+              </div>
+              <div className="w-full bg-[#0D1620] px-4 py-1.5 border-t border-[#243545] flex items-center justify-center font-mono text-[10px] text-ink-subtle tracking-[0.16em] uppercase">
+                SABA EXPLOIT • REG: ACTIVE
+              </div>
+            </div>
+
+            {/* ── 4. STATUS BAR CYAN BERCAHAYA DENGAN DOT MATRIX & LENCANA CENTANG ── */}
+            <div
+              className={`w-full px-3.5 py-2.5 border flex items-center justify-between gap-2 font-mono text-xs sm:text-sm font-bold tracking-[0.12em] uppercase ${
+                participant.isCheckedIn
+                  ? "bg-emerald-500/15 border-emerald-400/70 text-emerald-300 shadow-[0_0_16px_rgba(16,185,129,0.22)]"
+                  : "bg-[#00E5FF]/12 border-[#00E5FF]/70 text-[#00E5FF] shadow-[0_0_16px_rgba(0,229,255,0.22)]"
+              }`}
+            >
+              {/* Dot matrix kiri */}
+              <span
+                aria-hidden="true"
+                className="hidden sm:inline tracking-[0.25em] text-[10px] opacity-70 shrink-0"
+              >
+                •••••
+              </span>
+
+              <span className="whitespace-nowrap truncate text-center flex-1">
+                {participant.isCheckedIn
+                  ? "[ STATUS: VERIFIED • CHECKED IN ]"
+                  : "[ STATUS: READY FOR CHECK-IN ]"}
+              </span>
+
+              <div className="flex items-center gap-2 shrink-0">
+                <span
+                  aria-hidden="true"
+                  className="hidden sm:inline tracking-[0.25em] text-[10px] opacity-70"
+                >
+                  •••••
+                </span>
+                <span
+                  className={`w-6 h-6 rounded-full flex items-center justify-center ${
+                    participant.isCheckedIn
+                      ? "bg-emerald-400 text-[#0F1923]"
+                      : "bg-[#00E5FF] text-[#0F1923]"
+                  }`}
+                >
+                  <CheckCircle2 className="h-4 w-4 stroke-[2.5]" />
                 </span>
               </div>
             </div>
 
-            {/* Status Bar Bercahaya dengan Ikon Checklist */}
-            {participant.isCheckedIn ? (
-              <div className="w-full px-4 py-2.5 bg-emerald-500/15 border border-emerald-400/60 shadow-[0_0_16px_rgba(16,185,129,0.2)] flex items-center justify-center gap-2 font-mono text-xs sm:text-sm font-bold text-emerald-300 tracking-[0.14em] uppercase">
-                <CheckCircle2 className="h-4 w-4 shrink-0 text-emerald-400" />
-                <span className="whitespace-nowrap truncate">
-                  [ STATUS: VERIFIED • CHECKED IN ]
+            {/* ── 5. GARIS SOBEKAN & BARCODE VERTIKAL ── */}
+            <div className="relative pt-3 pb-1 flex flex-col gap-2">
+              <div className="flex items-center justify-between gap-3">
+                <div
+                  aria-hidden="true"
+                  className="h-2 w-28 opacity-65"
+                  style={{
+                    backgroundImage:
+                      "repeating-linear-gradient(-55deg, #2A3B4C, #2A3B4C 4px, transparent 4px, transparent 8px)",
+                  }}
+                />
+                <span className="font-mono text-[10px] font-bold text-[#00E5FF] tracking-[0.14em] uppercase whitespace-nowrap">
+                  TICKET ID: {participant.ticketCode}
                 </span>
               </div>
-            ) : (
-              <div className="w-full px-4 py-2.5 bg-[#00E5FF]/12 border border-[#00E5FF]/60 shadow-[0_0_16px_rgba(0,229,255,0.2)] flex items-center justify-center gap-2 font-mono text-xs sm:text-sm font-bold text-[#00E5FF] tracking-[0.14em] uppercase">
-                <CheckCircle2 className="h-4 w-4 shrink-0 text-[#00E5FF]" />
-                <span className="whitespace-nowrap truncate">
-                  [ STATUS: READY FOR CHECK-IN ]
-                </span>
-              </div>
-            )}
 
-            {/* ── 4. TEAR PERFORATION ── */}
-            <div className="relative pt-4 pb-2 flex flex-col gap-2">
               <div className="relative flex items-center">
                 <div
                   aria-hidden="true"
@@ -365,79 +421,99 @@ export default async function TicketPage({
                   className="absolute -right-8 sm:-right-10 -top-3 h-6 w-6 rounded-full bg-surface border-l border-[#2A3B4C]"
                 />
               </div>
-              <div className="flex items-center justify-between gap-2 font-mono text-[10px] text-ink-subtle tracking-[0.12em] uppercase">
-                <span className="truncate">
+
+              <div className="flex items-center justify-between gap-3 pt-1">
+                <span className="font-mono text-[10px] text-ink-subtle tracking-[0.12em] uppercase truncate">
                   TICKET STUB // TEAR ALONG PERFORATION
                 </span>
-                <span className="text-[#00E5FF] font-bold whitespace-nowrap shrink-0">
-                  TICKET ID: {participant.ticketCode}
-                </span>
-              </div>
-            </div>
-
-            {/* ── 5. QR VERIFICATION DOCK DENGAN CROSSHAIR BRACKET & PANAH TAKTIS ── */}
-            <div className="relative max-w-[330px] mx-auto p-4 sm:p-5 bg-[#0F1923] border border-[#243545]">
-              {/* Crosshair Bracket 4 Penjuru */}
-              <span
-                aria-hidden="true"
-                className="absolute top-1.5 left-1.5 w-3.5 h-3.5 border-t-2 border-l-2 border-[#00E5FF]"
-              />
-              <span
-                aria-hidden="true"
-                className="absolute top-1.5 right-1.5 w-3.5 h-3.5 border-t-2 border-r-2 border-[#FF4655]"
-              />
-              <span
-                aria-hidden="true"
-                className="absolute bottom-1.5 left-1.5 w-3.5 h-3.5 border-b-2 border-l-2 border-[#FF4655]"
-              />
-              <span
-                aria-hidden="true"
-                className="absolute bottom-1.5 right-1.5 w-3.5 h-3.5 border-b-2 border-r-2 border-[#00E5FF]"
-              />
-
-              {/* Pola Panah Taktis Atas */}
-              <div className="flex items-center justify-between font-mono text-[10px] font-bold tracking-[0.2em] text-ink-subtle mb-3">
-                <span className="text-[#FF4655]">&lt;&lt;&lt;</span>
-                <span className="text-[#00E5FF]">VERIFICATION DOCK</span>
-                <span className="text-[#FF4655]">&gt;&gt;&gt;</span>
-              </div>
-
-              <div className="bg-white p-4 sm:p-5 rounded-xl shadow-2xl flex flex-col items-center justify-center text-center border-2 border-[#ECE8E1]">
-                <div className="relative w-[196px] h-[196px] sm:w-[216px] sm:h-[216px] flex items-center justify-center">
-                  <Image
-                    src={qrDataUrl}
-                    alt={`QR Code Tiket ${participant.ticketCode}`}
-                    width={216}
-                    height={216}
-                    className="w-full h-full object-contain"
-                    priority
+                {/* Grafik Garis Barcode Vertikal */}
+                <div className="flex flex-col items-end shrink-0">
+                  <div
+                    aria-hidden="true"
+                    className="h-5 w-28 opacity-85"
+                    style={{
+                      backgroundImage:
+                        "repeating-linear-gradient(90deg, #ECE8E1 0 2px, transparent 2px 4px, #ECE8E1 4px 5px, transparent 5px 8px, #ECE8E1 8px 11px, transparent 11px 13px)",
+                    }}
                   />
-                </div>
-
-                {/* Kode Tiket Monospace Tebal */}
-                <div className="font-mono font-black text-2xl sm:text-3xl text-zinc-950 tracking-wider tabular-nums mt-2">
-                  {participant.ticketCode}
-                </div>
-
-                <div className="font-condensed text-[11px] tracking-widest text-zinc-700 uppercase font-bold mt-1">
-                  TUNJUKKAN PADA MEJA REGISTRASI RUANG YUDISTIRA
-                </div>
-                <div className="font-mono text-[10px] tracking-[0.18em] text-[#FF4655] uppercase font-bold mt-1">
-                  [ SCAN TO VERIFY ENTRY ]
+                  <span className="font-mono text-[9px] text-ink-subtle tracking-[0.18em] mt-0.5">
+                    {participant.ticketCode}
+                  </span>
                 </div>
               </div>
             </div>
 
-            {/* ── 6. FOOTER TICKET (2 KOLOM + BARIS PENUTUP) ── */}
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-3 border-t border-[#243545]">
+            {/* ── 6. AREA QR CODE DENGAN PANAH TAKTIS (>>>>> & <<<<<) ── */}
+            <div className="relative flex items-center justify-center gap-3 sm:gap-5 py-2">
+              <span
+                aria-hidden="true"
+                className="hidden sm:inline font-mono text-xs font-bold tracking-[0.2em] text-[#FF4655]/80 select-none"
+              >
+                &gt;&gt;&gt;&gt;&gt;
+              </span>
+
+              <div className="relative p-3.5 bg-[#0B131C] border border-[#243545]">
+                <span
+                  aria-hidden="true"
+                  className="absolute top-1 left-1 w-3.5 h-3.5 border-t-2 border-l-2 border-[#FF4655]"
+                />
+                <span
+                  aria-hidden="true"
+                  className="absolute top-1 right-1 w-3.5 h-3.5 border-t-2 border-r-2 border-[#00E5FF]"
+                />
+                <span
+                  aria-hidden="true"
+                  className="absolute bottom-1 left-1 w-3.5 h-3.5 border-b-2 border-l-2 border-[#FF4655]"
+                />
+                <span
+                  aria-hidden="true"
+                  className="absolute bottom-1 right-1 w-3.5 h-3.5 border-b-2 border-r-2 border-[#00E5FF]"
+                />
+
+                <div className="bg-white p-3.5 sm:p-4 rounded-xl shadow-2xl flex items-center justify-center border-2 border-[#ECE8E1]">
+                  <div className="relative w-[190px] h-[190px] sm:w-[210px] sm:h-[210px] flex items-center justify-center">
+                    <Image
+                      src={qrDataUrl}
+                      alt={`QR Code Tiket ${participant.ticketCode}`}
+                      width={210}
+                      height={210}
+                      className="w-full h-full object-contain"
+                      priority
+                    />
+                  </div>
+                </div>
+              </div>
+
+              <span
+                aria-hidden="true"
+                className="hidden sm:inline font-mono text-xs font-bold tracking-[0.2em] text-[#00E5FF]/80 select-none"
+              >
+                &lt;&lt;&lt;&lt;&lt;
+              </span>
+            </div>
+
+            <div className="text-center space-y-1">
+              <div className="font-mono font-black text-2xl sm:text-3xl text-[#ECE8E1] tracking-[0.14em] tabular-nums">
+                {participant.ticketCode}
+              </div>
+              <div className="font-condensed text-[11px] tracking-widest text-ink-muted uppercase font-bold">
+                TUNJUKKAN PADA MEJA REGISTRASI RUANG YUDISTIRA
+              </div>
+              <div className="font-mono text-[10px] tracking-[0.16em] text-[#00E5FF] uppercase font-bold">
+                ⊕ [ SCAN TO VERIFY ENTRY ] ⊕
+              </div>
+            </div>
+
+            {/* ── 7. FOOTER KARTU TIKET (2 KOLOM + BARIS PENUTUP) ── */}
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-4 border-t border-[#243545]">
               <div className="flex items-start gap-2.5 p-3.5 bg-[#14202C] border border-edge">
                 <Calendar className="h-4 w-4 text-[#FF4655] shrink-0 mt-0.5" />
                 <div className="min-w-0 flex-1">
-                  <span className="block font-condensed font-bold text-[10px] tracking-[0.16em] text-ink-subtle uppercase">
-                    WAKTU PELAKSANAAN
+                  <span className="block font-display font-bold text-xs tracking-wider text-[#ECE8E1] uppercase">
+                    {eventDateDisplay.toUpperCase()}
                   </span>
-                  <span className="font-mono font-semibold text-[11px] text-ink block mt-0.5 leading-snug">
-                    {eventDateDisplay.toUpperCase()} • {eventTimeDisplay.toUpperCase()}
+                  <span className="font-mono text-[11px] text-ink-muted block mt-0.5">
+                    {eventTimeDisplay.toUpperCase()}
                   </span>
                 </div>
               </div>
@@ -445,17 +521,16 @@ export default async function TicketPage({
               <div className="flex items-start gap-2.5 p-3.5 bg-[#14202C] border border-edge">
                 <MapPin className="h-4 w-4 text-[#00E5FF] shrink-0 mt-0.5" />
                 <div className="min-w-0 flex-1">
-                  <span className="block font-condensed font-bold text-[10px] tracking-[0.16em] text-ink-subtle uppercase">
-                    LOKASI ACARA
+                  <span className="block font-display font-bold text-xs tracking-wider text-[#ECE8E1] uppercase">
+                    SMA NEGERI 1 BANTUL
                   </span>
-                  <span className="font-mono font-semibold text-[11px] text-ink block mt-0.5 leading-snug">
-                    SMA NEGERI 1 BANTUL • RUANG YUDISTIRA (LANTAI 2) • JL. KHA WAKHID HASYIM 99, BANTUL
+                  <span className="font-mono text-[10px] text-ink-muted block mt-0.5 leading-snug">
+                    RUANG YUDISTIRA (LANTAI 2) • JL. KHA WAKHID HASYIM 99, BANTUL
                   </span>
                 </div>
               </div>
             </div>
 
-            {/* Baris Penutup */}
             <div className="pt-2.5 flex flex-col sm:flex-row sm:items-center justify-between gap-1 font-mono text-[10px] text-ink-subtle border-t border-edge/60">
               <span className="truncate">
                 SABA EXPLOIT ALUMNI &amp; ACTIVE MEMBERS CONVENTION
@@ -464,6 +539,12 @@ export default async function TicketPage({
                 TACTICAL ACCESS PASS v2026
               </span>
             </div>
+          </div>
+
+          {/* Garis Aksen Ganda Bawah */}
+          <div aria-hidden="true" className="h-1.5 flex w-full">
+            <span className="w-1/2 h-full bg-[#FF4655]" />
+            <span className="w-1/2 h-full bg-[#00E5FF]" />
           </div>
         </div>
       </TiltTicketCard>

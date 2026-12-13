@@ -3,7 +3,9 @@
 import React, { useState, useRef, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import Image from "next/image";
-import { motion, AnimatePresence } from "motion/react";
+import { motion, AnimatePresence, useReducedMotion } from "motion/react";
+import gsap from "gsap";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
 import confetti from "canvas-confetti";
 import {
   Lock,
@@ -40,6 +42,8 @@ export function RsvpForm({
   entryFeeAmount = EVENT_DEFAULTS.entryFeeAmount,
 }: RsvpFormProps) {
   const router = useRouter();
+  const rsvpSectionRef = useRef<HTMLElement>(null);
+  const shouldReduceMotion = useReducedMotion();
 
   const [fullName, setFullName] = useState("");
   const [whatsapp, setWhatsapp] = useState("");
@@ -79,6 +83,34 @@ export function RsvpForm({
       document.removeEventListener("mousedown", handleClickOutside);
       document.removeEventListener("keydown", handleKeyDown);
     };
+  }, []);
+
+  // Tactical Clip-Path Wipe Reveal untuk seksi RSVP
+  useEffect(() => {
+    if (typeof window === "undefined" || !rsvpSectionRef.current) return;
+    gsap.registerPlugin(ScrollTrigger);
+
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+
+    const ctx = gsap.context(() => {
+      gsap.fromTo(
+        ".rsvp-wipe-reveal",
+        { clipPath: "inset(0 0 12% 0)", y: 24, opacity: 0 },
+        {
+          clipPath: "inset(0 0 0% 0)",
+          y: 0,
+          opacity: 1,
+          duration: 0.7,
+          ease: "power3.out",
+          scrollTrigger: {
+            trigger: rsvpSectionRef.current,
+            start: "top 82%",
+          },
+        }
+      );
+    }, rsvpSectionRef);
+
+    return () => ctx.revert();
   }, []);
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -199,9 +231,10 @@ export function RsvpForm({
   return (
     <section
       id="rsvp-section"
+      ref={rsvpSectionRef}
       className="relative bg-[#0F1923] text-white py-16 sm:py-24 scroll-mt-20 border-t border-edge/80"
     >
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-10">
+      <div className="rsvp-wipe-reveal max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-10">
         {/* Section Header */}
         <div className="flex items-center gap-3">
           <span className="w-8 h-[2px] bg-[#FF4655]" />
@@ -370,7 +403,23 @@ export function RsvpForm({
           </div>
 
           {/* ════ KOLOM KANAN: FORMULIR KEHADIRAN ════ */}
-          <div className="lg:col-span-7 border border-edge bg-[#14202C] valo-chamfer p-6 sm:p-10 space-y-8 shadow-xl">
+          <div className="relative overflow-hidden lg:col-span-7 border border-edge bg-[#14202C] valo-chamfer p-6 sm:p-10 space-y-8 shadow-xl">
+            {/* Laser Border Lock-In Sweep (1x saat masuk viewport) */}
+            {!shouldReduceMotion && (
+              <motion.div
+                aria-hidden="true"
+                initial={{ x: "-100%", opacity: 0.95 }}
+                whileInView={{ x: "100%", opacity: 0 }}
+                viewport={{ once: true, amount: 0.25 }}
+                transition={{ duration: 0.95, ease: [0.22, 1, 0.36, 1] }}
+                className="pointer-events-none absolute top-0 left-0 right-0 h-[2px] z-20"
+                style={{
+                  background:
+                    "linear-gradient(90deg, transparent, #FF4655, #00E5FF, transparent)",
+                  boxShadow: "0 0 14px 2px rgba(0, 229, 255, 0.7)",
+                }}
+              />
+            )}
             <div className="border-b border-edge/80 pb-4 space-y-1">
               <h3 className="font-display font-bold uppercase text-2xl sm:text-3xl text-white tracking-wide">
                 FORMULIR KEHADIRAN

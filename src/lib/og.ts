@@ -20,8 +20,8 @@ export function getSabaLogoDataUri(): string | null {
 }
 
 /**
- * Membaca latar peta taktis VALORANT (Ascent) untuk atmosfer Open Graph banner.
+ * Membaca foto udara SMA Negeri 1 Bantul untuk latar Open Graph banner.
  */
-export function getAscentMapDataUri(): string | null {
-  return readPublicImageAsDataUri(["valorant", "map-ascent-splash.png"]);
+export function getSchoolPhotoDataUri(): string | null {
+  return readPublicImageAsDataUri(["venue", "school-photo.jpg"], "image/jpeg");
 }

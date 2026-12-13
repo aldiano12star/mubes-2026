@@ -1,7 +1,9 @@
 "use client";
 
-import React, { useState, useMemo } from "react";
+import React, { useState, useMemo, useRef, useEffect } from "react";
 import { motion, AnimatePresence } from "motion/react";
+import gsap from "gsap";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { MessageSquare, Shield, Radio, Sparkles } from "lucide-react";
 
 export interface PublicMessageItem {
@@ -20,6 +22,34 @@ interface WallOfMessagesProps {
 
 export function WallOfMessages({ messages }: WallOfMessagesProps) {
   const [selectedGen, setSelectedGen] = useState<string>("Semua");
+  const messagesSectionRef = useRef<HTMLElement>(null);
+
+  useEffect(() => {
+    if (typeof window === "undefined" || !messagesSectionRef.current) return;
+    gsap.registerPlugin(ScrollTrigger);
+
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+
+    const ctx = gsap.context(() => {
+      gsap.fromTo(
+        ".messages-wipe-reveal",
+        { clipPath: "inset(0 0 12% 0)", y: 24, opacity: 0 },
+        {
+          clipPath: "inset(0 0 0% 0)",
+          y: 0,
+          opacity: 1,
+          duration: 0.7,
+          ease: "power3.out",
+          scrollTrigger: {
+            trigger: messagesSectionRef.current,
+            start: "top 82%",
+          },
+        }
+      );
+    }, messagesSectionRef);
+
+    return () => ctx.revert();
+  }, []);
 
   // Periksa apakah ada pesan dari alumni generasi 1 sampai 13
   const hasSeniorAlumni = useMemo(() => {
@@ -84,9 +114,10 @@ export function WallOfMessages({ messages }: WallOfMessagesProps) {
   return (
     <section
       id="messages-section"
+      ref={messagesSectionRef}
       className="relative bg-[#111A24] text-white py-16 sm:py-24 scroll-mt-20 border-t border-edge/80"
     >
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
+      <div className="messages-wipe-reveal max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
         {/* Section Header */}
         <div className="flex items-center gap-3">
           <span className="w-8 h-[2px] bg-[#FF4655]" />

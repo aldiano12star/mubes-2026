@@ -1,9 +1,8 @@
 import { ImageResponse } from "next/og";
-import fs from "fs/promises";
-import path from "path";
 import QRCode from "qrcode";
 import { prisma } from "@/lib/prisma";
 import { EVENT_DEFAULTS } from "@/lib/constants";
+import { getSabaLogoDataUri } from "@/lib/og";
 
 export const dynamic = "force-dynamic";
 
@@ -63,35 +62,8 @@ export async function GET(
     return new Response("Failed to generate QR Code", { status: 500 });
   }
 
-  // 4. Muat aset gambar secara aman via fs/promises (Logo Saba ExploIT & Map Splash)
-  let logoDataUrl: string | null = null;
-  try {
-    const logoPath = path.join(
-      process.cwd(),
-      "public",
-      "images",
-      "logo-saba-exploit.png"
-    );
-    const logoBuffer = await fs.readFile(logoPath);
-    logoDataUrl = `data:image/png;base64,${logoBuffer.toString("base64")}`;
-  } catch {
-    logoDataUrl = null;
-  }
-
-  let mapDataUrl: string | null = null;
-  try {
-    const mapPath = path.join(
-      process.cwd(),
-      "public",
-      "images",
-      "valorant",
-      "map-ascent-splash.png"
-    );
-    const mapBuffer = await fs.readFile(mapPath);
-    mapDataUrl = `data:image/png;base64,${mapBuffer.toString("base64")}`;
-  } catch {
-    mapDataUrl = null;
-  }
+  // 4. Muat aset gambar secara aman via helper
+  const logoDataUrl = getSabaLogoDataUri();
 
   // 5. Konfigurasi headers respon
   const url = new URL(request.url);
@@ -137,7 +109,7 @@ export async function GET(
             boxSizing: "border-box",
           }}
         >
-          {/* Garis Aksen Ganda Atas: Merah & Cyan Neon */}
+          {/* Garis Aksen Ganda Atas: Merah 50% & Cyan 50% */}
           <div
             style={{
               position: "absolute",
@@ -151,51 +123,41 @@ export async function GET(
           >
             <div
               style={{
-                width: "520px",
+                width: "50%",
                 height: "8px",
                 backgroundColor: "#FF4655",
               }}
             />
             <div
               style={{
-                width: "316px",
+                width: "50%",
                 height: "8px",
                 backgroundColor: "#00E5FF",
               }}
             />
           </div>
 
-          {/* ── 1. TOP HEADER: LOGO (KIRI) • EVENT PROTOCOL (TENGAH) • RADIANT PASS (KANAN) ── */}
+          {/* ── 1. HEADER ATAS: LOGO (KIRI) • EVENT MUBES (TENGAH) • RADIANT PASS (KANAN) ── */}
           <div
             style={{
               display: "flex",
               justifyContent: "space-between",
               alignItems: "center",
-              backgroundColor: "#111A24",
+              backgroundColor: "#0B131C",
               borderBottom: "1px solid #243545",
               padding: "24px 32px 20px 32px",
               marginTop: "8px",
               zIndex: 20,
             }}
           >
-            {/* Kiri: Logo & Identitas Mubes */}
-            <div
-              style={{
-                display: "flex",
-                alignItems: "center",
-                gap: "14px",
-              }}
-            >
+            <div style={{ display: "flex", alignItems: "center", gap: "14px" }}>
               {logoDataUrl ? (
                 <img
                   src={logoDataUrl}
                   alt="Logo Saba ExploIT"
                   width={52}
                   height={52}
-                  style={{
-                    display: "flex",
-                    objectFit: "contain",
-                  }}
+                  style={{ display: "flex", objectFit: "contain" }}
                 />
               ) : (
                 <div
@@ -215,12 +177,7 @@ export async function GET(
                   SE
                 </div>
               )}
-              <div
-                style={{
-                  display: "flex",
-                  flexDirection: "column",
-                }}
-              >
+              <div style={{ display: "flex", flexDirection: "column" }}>
                 <div
                   style={{
                     display: "flex",
@@ -236,7 +193,7 @@ export async function GET(
                   style={{
                     display: "flex",
                     fontSize: "11px",
-                    color: "#FF4655",
+                    color: "#8B97A4",
                     fontWeight: "bold",
                     letterSpacing: "1.5px",
                     marginTop: "2px",
@@ -247,7 +204,6 @@ export async function GET(
               </div>
             </div>
 
-            {/* Tengah: Badge EVENT PROTOCOL // SABA EXPLOIT */}
             <div
               style={{
                 display: "flex",
@@ -262,17 +218,16 @@ export async function GET(
                 letterSpacing: "1.5px",
               }}
             >
-              EVENT PROTOCOL // SABA EXPLOIT
+              EVENT MUBES // SABA EXPLOIT
             </div>
 
-            {/* Kanan: Badge HTM */}
             <div
               style={{
                 display: "flex",
                 alignItems: "center",
                 padding: "8px 16px",
-                border: "1px solid rgba(0, 229, 255, 0.5)",
-                backgroundColor: "rgba(0, 229, 255, 0.12)",
+                border: "1px solid rgba(0, 229, 255, 0.7)",
+                backgroundColor: "rgba(0, 229, 255, 0.14)",
                 color: "#00E5FF",
                 fontFamily: "monospace",
                 fontWeight: 900,
@@ -284,72 +239,28 @@ export async function GET(
             </div>
           </div>
 
-          {/* ── 2. META SUB-HEADER ── */}
+          {/* ── 2. SUB-HEADER & GARIS ARSIR DIAGONAL ── */}
           <div
             style={{
-              position: "relative",
-              width: "100%",
               display: "flex",
               flexDirection: "column",
-              justifyContent: "center",
-              overflow: "hidden",
               backgroundColor: "#0D1620",
               borderBottom: "1px solid #243545",
-              padding: "20px 32px",
-              gap: "8px",
+              padding: "18px 32px",
+              gap: "6px",
             }}
           >
-            {mapDataUrl && (
-              <img
-                src={mapDataUrl}
-                alt="Tactical Map Background"
-                style={{
-                  position: "absolute",
-                  top: 0,
-                  left: 0,
-                  width: "100%",
-                  height: "100%",
-                  objectFit: "cover",
-                  opacity: 0.12,
-                }}
-              />
-            )}
-
             <div
               style={{
                 display: "flex",
-                justifyContent: "space-between",
-                alignItems: "center",
-                width: "100%",
-                zIndex: 10,
+                fontSize: "21px",
+                fontWeight: 900,
+                color: "#ECE8E1",
+                letterSpacing: "1.5px",
               }}
             >
-              <div
-                style={{
-                  display: "flex",
-                  fontSize: "15px",
-                  fontWeight: 900,
-                  fontFamily: "monospace",
-                  color: "#ECE8E1",
-                  letterSpacing: "2px",
-                }}
-              >
-                OFFICIAL EVENT ACCESS PASS // BOARDING PASS
-              </div>
-              <div
-                style={{
-                  display: "flex",
-                  fontSize: "12px",
-                  fontWeight: 800,
-                  fontFamily: "monospace",
-                  color: "#00E5FF",
-                  letterSpacing: "1.5px",
-                }}
-              >
-                LEVEL: 2026 • ACCESS: UNRESTRICTED
-              </div>
+              OFFICIAL EVENT ACCESS PASS // BOARDING PASS
             </div>
-
             <div
               style={{
                 display: "flex",
@@ -358,86 +269,72 @@ export async function GET(
                 fontFamily: "monospace",
                 color: "#8B97A4",
                 letterSpacing: "1.5px",
-                zIndex: 10,
               }}
             >
               [SABA EXPLOIT • SMA NEGERI 1 BANTUL • GEN 1 - GEN 21]
             </div>
+            <div
+              style={{
+                display: "flex",
+                justifyContent: "space-between",
+                alignItems: "center",
+                width: "100%",
+                marginTop: "4px",
+              }}
+            >
+              <div
+                style={{
+                  display: "flex",
+                  fontSize: "12px",
+                  fontWeight: 800,
+                  fontFamily: "monospace",
+                  color: "#8B97A4",
+                  letterSpacing: "1.5px",
+                }}
+              >
+                LEVEL: 2026 • ACCESS: UNRESTRICTED
+              </div>
+              <div
+                style={{
+                  display: "flex",
+                  width: "260px",
+                  height: "10px",
+                  backgroundImage:
+                    "repeating-linear-gradient(-55deg, #2A3B4C, #2A3B4C 5px, transparent 5px, transparent 10px, #FF4655 10px, #FF4655 15px, transparent 15px, transparent 20px)",
+                }}
+              />
+            </div>
           </div>
 
-          {/* ── 3. NAMEPLATE PLAYER & STATUS BAR ── */}
+          {/* ── 3. NAMEPLATE PESERTA BERSUDUT POTONG & STATUS BAR ── */}
           <div
             style={{
               display: "flex",
               flexDirection: "column",
               width: "100%",
-              padding: "24px 32px 12px 32px",
+              padding: "20px 32px 10px 32px",
               gap: "16px",
               zIndex: 20,
               boxSizing: "border-box",
             }}
           >
-            {/* Kotak Gelap dengan Bracket Bersudut Taktis */}
             <div
               style={{
                 position: "relative",
                 display: "flex",
                 flexDirection: "column",
                 backgroundColor: "#111A24",
-                border: "1px solid #243545",
-                padding: "16px",
+                border: "1px solid #2A3B4C",
+                padding: "18px",
               }}
             >
-              <div
-                style={{
-                  position: "absolute",
-                  top: 0,
-                  left: 0,
-                  width: "14px",
-                  height: "14px",
-                  borderTop: "3px solid #FF4655",
-                  borderLeft: "3px solid #FF4655",
-                  display: "flex",
-                }}
-              />
-              <div
-                style={{
-                  position: "absolute",
-                  top: 0,
-                  right: 0,
-                  width: "14px",
-                  height: "14px",
-                  borderTop: "3px solid #00E5FF",
-                  borderRight: "3px solid #00E5FF",
-                  display: "flex",
-                }}
-              />
-              <div
-                style={{
-                  position: "absolute",
-                  bottom: 0,
-                  left: 0,
-                  width: "14px",
-                  height: "14px",
-                  borderBottom: "3px solid #00E5FF",
-                  borderLeft: "3px solid #00E5FF",
-                  display: "flex",
-                }}
-              />
-              <div
-                style={{
-                  position: "absolute",
-                  bottom: 0,
-                  right: 0,
-                  width: "14px",
-                  height: "14px",
-                  borderBottom: "3px solid #FF4655",
-                  borderRight: "3px solid #FF4655",
-                  display: "flex",
-                }}
-              />
+              {/* 4 Crosshair (⊕) */}
+              <div style={{ position: "absolute", top: "4px", left: "8px", fontSize: "14px", color: "#8B97A4", display: "flex" }}>⊕</div>
+              <div style={{ position: "absolute", top: "4px", right: "8px", fontSize: "14px", color: "#8B97A4", display: "flex" }}>⊕</div>
+              <div style={{ position: "absolute", bottom: "4px", left: "8px", fontSize: "14px", color: "#8B97A4", display: "flex" }}>⊕</div>
+              <div style={{ position: "absolute", bottom: "4px", right: "8px", fontSize: "14px", color: "#8B97A4", display: "flex" }}>⊕</div>
 
-              {/* Pelat Krem #ECE8E1 dengan Teks Hitam Tebal #0F1923 */}
+              {/* Pelat Krem #ECE8E1 */}
               <div
                 style={{
                   display: "flex",
@@ -445,7 +342,7 @@ export async function GET(
                   alignItems: "center",
                   width: "100%",
                   backgroundColor: "#ECE8E1",
-                  padding: "20px 24px",
+                  padding: "22px 24px",
                   color: "#0F1923",
                   fontSize: participant.fullName.length > 22 ? "34px" : "42px",
                   fontWeight: 900,
@@ -457,72 +354,72 @@ export async function GET(
                 {participant.fullName.toUpperCase()}
               </div>
 
-              {/* Bar Bawah: Pita Merah #FF4655 */}
+              {/* Bar Merah #FF4655 */}
               <div
                 style={{
                   display: "flex",
-                  justifyContent: "space-between",
+                  justifyContent: "center",
                   alignItems: "center",
+                  gap: "12px",
                   width: "100%",
                   backgroundColor: "#FF4655",
-                  padding: "12px 22px",
+                  padding: "11px 20px",
+                  color: "#FFFFFF",
+                  fontFamily: "monospace",
+                  fontSize: "18px",
+                  fontWeight: 900,
+                  letterSpacing: "1.5px",
                   boxSizing: "border-box",
                 }}
               >
-                <div
-                  style={{
-                    display: "flex",
-                    alignItems: "center",
-                    gap: "12px",
-                    fontSize: "18px",
-                    fontFamily: "monospace",
-                    color: "#FFFFFF",
-                    fontWeight: 900,
-                    letterSpacing: "1px",
-                  }}
-                >
-                  <span>
-                    {participant.generation.toUpperCase()} • {participant.division.toUpperCase()}
+                <span>
+                  {participant.generation.toUpperCase()} • {participant.division.toUpperCase()}
+                </span>
+                {participant.isOnTheSpot && (
+                  <span
+                    style={{
+                      padding: "2px 8px",
+                      backgroundColor: "#0F1923",
+                      color: "#F59E0B",
+                      fontSize: "12px",
+                      fontWeight: 900,
+                    }}
+                  >
+                    OTS
                   </span>
-                  {participant.isOnTheSpot && (
-                    <span
-                      style={{
-                        padding: "2px 8px",
-                        backgroundColor: "#0F1923",
-                        color: "#F59E0B",
-                        fontSize: "12px",
-                        fontWeight: 900,
-                      }}
-                    >
-                      OTS
-                    </span>
-                  )}
-                </div>
+                )}
+              </div>
 
-                <div
-                  style={{
-                    display: "flex",
-                    fontSize: "13px",
-                    fontFamily: "monospace",
-                    color: "#FFFFFF",
-                    fontWeight: 800,
-                    letterSpacing: "1.5px",
-                  }}
-                >
-                  DEPT: TECH / REG: ACTIVE
-                </div>
+              {/* Sub-bar Gelap */}
+              <div
+                style={{
+                  display: "flex",
+                  justifyContent: "center",
+                  alignItems: "center",
+                  width: "100%",
+                  backgroundColor: "#0D1620",
+                  borderTop: "1px solid #243545",
+                  padding: "8px 20px",
+                  color: "#8B97A4",
+                  fontFamily: "monospace",
+                  fontSize: "12px",
+                  fontWeight: 700,
+                  letterSpacing: "2px",
+                  boxSizing: "border-box",
+                }}
+              >
+                SABA EXPLOIT • REG: ACTIVE
               </div>
             </div>
 
-            {/* Status Bar Bercahaya dengan Ikon Checklist */}
+            {/* Status Bar Cyan Bercahaya dengan Dot Matrix & Centang */}
             <div
               style={{
                 display: "flex",
-                justifyContent: "center",
+                justifyContent: "space-between",
                 alignItems: "center",
-                gap: "10px",
                 width: "100%",
-                padding: "14px 24px",
+                padding: "12px 18px",
                 backgroundColor: participant.isCheckedIn
                   ? "rgba(16, 185, 129, 0.16)"
                   : "rgba(0, 229, 255, 0.14)",
@@ -530,31 +427,84 @@ export async function GET(
                   ? "2px solid #10B981"
                   : "2px solid #00E5FF",
                 color: participant.isCheckedIn ? "#34D399" : "#00E5FF",
-                fontSize: "17px",
+                fontSize: "16px",
                 fontWeight: 900,
                 letterSpacing: "2px",
                 fontFamily: "monospace",
                 boxSizing: "border-box",
               }}
             >
-              <span>✓</span>
+              <span style={{ opacity: 0.7, letterSpacing: "4px", fontSize: "12px" }}>
+                •••••
+              </span>
               <span>
                 {participant.isCheckedIn
                   ? "[ STATUS: VERIFIED • CHECKED IN ]"
                   : "[ STATUS: READY FOR CHECK-IN ]"}
               </span>
+              <div style={{ display: "flex", alignItems: "center", gap: "12px" }}>
+                <span style={{ opacity: 0.7, letterSpacing: "4px", fontSize: "12px" }}>
+                  •••••
+                </span>
+                <div
+                  style={{
+                    display: "flex",
+                    alignItems: "center",
+                    justifyContent: "center",
+                    width: "28px",
+                    height: "28px",
+                    borderRadius: "50%",
+                    backgroundColor: participant.isCheckedIn ? "#34D399" : "#00E5FF",
+                    color: "#0F1923",
+                    fontSize: "16px",
+                    fontWeight: 900,
+                  }}
+                >
+                  ✓
+                </div>
+              </div>
             </div>
           </div>
 
-          {/* ── 4. TEAR PERFORATION ── */}
+          {/* ── 4. GARIS SOBEKAN & BARCODE VERTIKAL ── */}
           <div
             style={{
               display: "flex",
               flexDirection: "column",
               width: "100%",
-              gap: "10px",
+              gap: "8px",
             }}
           >
+            <div
+              style={{
+                display: "flex",
+                justifyContent: "space-between",
+                alignItems: "center",
+                padding: "0 32px",
+              }}
+            >
+              <div
+                style={{
+                  display: "flex",
+                  width: "160px",
+                  height: "8px",
+                  backgroundImage:
+                    "repeating-linear-gradient(-55deg, #2A3B4C, #2A3B4C 4px, transparent 4px, transparent 8px)",
+                }}
+              />
+              <span
+                style={{
+                  fontFamily: "monospace",
+                  fontSize: "12px",
+                  fontWeight: 800,
+                  color: "#00E5FF",
+                  letterSpacing: "1.5px",
+                }}
+              >
+                TICKET ID: {participant.ticketCode}
+              </span>
+            </div>
+
             <div
               style={{
                 position: "relative",
@@ -600,188 +550,172 @@ export async function GET(
                 display: "flex",
                 justifyContent: "space-between",
                 alignItems: "center",
-                padding: "0 32px",
-                fontFamily: "monospace",
-                fontSize: "12px",
-                fontWeight: 700,
-                letterSpacing: "1.5px",
+                padding: "2px 32px 0 32px",
               }}
             >
-              <span style={{ color: "#8B97A4" }}>
+              <span
+                style={{
+                  fontFamily: "monospace",
+                  fontSize: "12px",
+                  fontWeight: 700,
+                  color: "#8B97A4",
+                  letterSpacing: "1.5px",
+                }}
+              >
                 TICKET STUB // TEAR ALONG PERFORATION
               </span>
-              <span style={{ color: "#00E5FF" }}>
-                TICKET ID: {participant.ticketCode}
-              </span>
+              <div style={{ display: "flex", flexDirection: "column", alignItems: "flex-end" }}>
+                <div
+                  style={{
+                    display: "flex",
+                    width: "140px",
+                    height: "24px",
+                    backgroundImage:
+                      "repeating-linear-gradient(90deg, #ECE8E1 0 2px, transparent 2px 5px, #ECE8E1 5px 7px, transparent 7px 11px, #ECE8E1 11px 14px, transparent 14px 17px)",
+                  }}
+                />
+                <span
+                  style={{
+                    fontFamily: "monospace",
+                    fontSize: "10px",
+                    color: "#8B97A4",
+                    letterSpacing: "2px",
+                    marginTop: "2px",
+                  }}
+                >
+                  {participant.ticketCode}
+                </span>
+              </div>
             </div>
           </div>
 
-          {/* ── 5. QR VERIFICATION DOCK DENGAN CROSSHAIR BRACKET & PANAH TAKTIS ── */}
+          {/* ── 5. AREA QR CODE DENGAN PANAH TAKTIS (>>>>> & <<<<<) ── */}
           <div
             style={{
               display: "flex",
               flexDirection: "column",
               alignItems: "center",
               justifyContent: "center",
-              padding: "16px 32px",
+              padding: "10px 32px",
+              gap: "10px",
             }}
           >
             <div
               style={{
-                position: "relative",
                 display: "flex",
-                flexDirection: "column",
                 alignItems: "center",
                 justifyContent: "center",
-                backgroundColor: "#0F1923",
-                border: "1px solid #243545",
-                padding: "20px 32px 24px 32px",
+                gap: "28px",
               }}
             >
-              {/* Crosshair Bracket 4 Penjuru */}
-              <div
+              <span
                 style={{
-                  position: "absolute",
-                  top: "8px",
-                  left: "8px",
-                  width: "16px",
-                  height: "16px",
-                  borderTop: "3px solid #00E5FF",
-                  borderLeft: "3px solid #00E5FF",
-                  display: "flex",
-                }}
-              />
-              <div
-                style={{
-                  position: "absolute",
-                  top: "8px",
-                  right: "8px",
-                  width: "16px",
-                  height: "16px",
-                  borderTop: "3px solid #FF4655",
-                  borderRight: "3px solid #FF4655",
-                  display: "flex",
-                }}
-              />
-              <div
-                style={{
-                  position: "absolute",
-                  bottom: "8px",
-                  left: "8px",
-                  width: "16px",
-                  height: "16px",
-                  borderBottom: "3px solid #FF4655",
-                  borderLeft: "3px solid #FF4655",
-                  display: "flex",
-                }}
-              />
-              <div
-                style={{
-                  position: "absolute",
-                  bottom: "8px",
-                  right: "8px",
-                  width: "16px",
-                  height: "16px",
-                  borderBottom: "3px solid #00E5FF",
-                  borderRight: "3px solid #00E5FF",
-                  display: "flex",
-                }}
-              />
-
-              {/* Pola Panah Taktis */}
-              <div
-                style={{
-                  display: "flex",
-                  justifyContent: "space-between",
-                  alignItems: "center",
-                  width: "340px",
-                  marginBottom: "14px",
                   fontFamily: "monospace",
-                  fontSize: "12px",
+                  fontSize: "18px",
                   fontWeight: 900,
-                  letterSpacing: "3px",
+                  color: "#FF4655",
+                  letterSpacing: "4px",
                 }}
               >
-                <span style={{ color: "#FF4655" }}>&lt;&lt;&lt;</span>
-                <span style={{ color: "#00E5FF" }}>VERIFICATION DOCK</span>
-                <span style={{ color: "#FF4655" }}>&gt;&gt;&gt;</span>
-              </div>
+                &gt;&gt;&gt;&gt;&gt;
+              </span>
 
               <div
                 style={{
+                  position: "relative",
                   display: "flex",
-                  flexDirection: "column",
                   alignItems: "center",
                   justifyContent: "center",
-                  backgroundColor: "#FFFFFF",
-                  borderRadius: "16px",
-                  padding: "22px 28px",
-                  border: "3px solid #ECE8E1",
+                  backgroundColor: "#0B131C",
+                  border: "1px solid #243545",
+                  padding: "18px",
                 }}
               >
-                <img
-                  src={qrDataUrl}
-                  alt={`QR Code ${participant.ticketCode}`}
-                  width={260}
-                  height={260}
-                  style={{
-                    display: "flex",
-                  }}
-                />
+                <div style={{ position: "absolute", top: "4px", left: "4px", width: "16px", height: "16px", borderTop: "3px solid #FF4655", borderLeft: "3px solid #FF4655", display: "flex" }} />
+                <div style={{ position: "absolute", top: "4px", right: "4px", width: "16px", height: "16px", borderTop: "3px solid #00E5FF", borderRight: "3px solid #00E5FF", display: "flex" }} />
+                <div style={{ position: "absolute", bottom: "4px", left: "4px", width: "16px", height: "16px", borderBottom: "3px solid #FF4655", borderLeft: "3px solid #FF4655", display: "flex" }} />
+                <div style={{ position: "absolute", bottom: "4px", right: "4px", width: "16px", height: "16px", borderBottom: "3px solid #00E5FF", borderRight: "3px solid #00E5FF", display: "flex" }} />
 
                 <div
                   style={{
                     display: "flex",
-                    fontSize: "38px",
-                    fontWeight: 900,
-                    fontFamily: "monospace",
-                    color: "#0F1923",
-                    letterSpacing: "4px",
-                    marginTop: "8px",
+                    backgroundColor: "#FFFFFF",
+                    borderRadius: "14px",
+                    padding: "18px",
+                    border: "3px solid #ECE8E1",
                   }}
                 >
-                  {participant.ticketCode}
-                </div>
-
-                <div
-                  style={{
-                    display: "flex",
-                    fontSize: "12px",
-                    fontWeight: "bold",
-                    color: "#3F3F46",
-                    letterSpacing: "1.5px",
-                    marginTop: "4px",
-                  }}
-                >
-                  TUNJUKKAN PADA MEJA REGISTRASI RUANG YUDISTIRA
-                </div>
-
-                <div
-                  style={{
-                    display: "flex",
-                    fontSize: "12px",
-                    fontFamily: "monospace",
-                    fontWeight: 900,
-                    color: "#FF4655",
-                    letterSpacing: "2px",
-                    marginTop: "6px",
-                  }}
-                >
-                  [ SCAN TO VERIFY ENTRY ]
+                  <img
+                    src={qrDataUrl}
+                    alt={`QR Code ${participant.ticketCode}`}
+                    width={250}
+                    height={250}
+                    style={{ display: "flex" }}
+                  />
                 </div>
               </div>
+
+              <span
+                style={{
+                  fontFamily: "monospace",
+                  fontSize: "18px",
+                  fontWeight: 900,
+                  color: "#00E5FF",
+                  letterSpacing: "4px",
+                }}
+              >
+                &lt;&lt;&lt;&lt;&lt;
+              </span>
+            </div>
+
+            <div
+              style={{
+                display: "flex",
+                fontSize: "40px",
+                fontWeight: 900,
+                fontFamily: "monospace",
+                color: "#ECE8E1",
+                letterSpacing: "4px",
+              }}
+            >
+              {participant.ticketCode}
+            </div>
+
+            <div
+              style={{
+                display: "flex",
+                fontSize: "13px",
+                fontWeight: "bold",
+                color: "#8B97A4",
+                letterSpacing: "1.5px",
+              }}
+            >
+              TUNJUKKAN PADA MEJA REGISTRASI RUANG YUDISTIRA
+            </div>
+
+            <div
+              style={{
+                display: "flex",
+                fontSize: "12px",
+                fontFamily: "monospace",
+                fontWeight: 900,
+                color: "#00E5FF",
+                letterSpacing: "2px",
+              }}
+            >
+              ⊕ [ SCAN TO VERIFY ENTRY ] ⊕
             </div>
           </div>
 
-          {/* ── 6. FOOTER TICKET (2 KOLOM + BARIS PENUTUP) ── */}
+          {/* ── 6. FOOTER KARTU TIKET ── */}
           <div
             style={{
               display: "flex",
               flexDirection: "column",
-              backgroundColor: "#111A24",
+              backgroundColor: "#0B131C",
               borderTop: "1px solid #243545",
-              padding: "20px 32px",
-              gap: "14px",
+              padding: "18px 32px",
+              gap: "12px",
             }}
           >
             <div
@@ -793,71 +727,21 @@ export async function GET(
                 width: "100%",
               }}
             >
-              <div
-                style={{
-                  display: "flex",
-                  flexDirection: "column",
-                  flex: 1,
-                  gap: "4px",
-                }}
-              >
-                <div
-                  style={{
-                    display: "flex",
-                    fontSize: "11px",
-                    fontFamily: "monospace",
-                    fontWeight: 800,
-                    color: "#FF4655",
-                    letterSpacing: "1.5px",
-                  }}
-                >
-                  WAKTU PELAKSANAAN
+              <div style={{ display: "flex", flexDirection: "column", flex: 1, gap: "4px" }}>
+                <div style={{ display: "flex", fontSize: "15px", fontWeight: 900, color: "#ECE8E1" }}>
+                  {eventDateDisplay.toUpperCase()}
                 </div>
-                <div
-                  style={{
-                    display: "flex",
-                    fontSize: "14px",
-                    fontFamily: "monospace",
-                    fontWeight: "bold",
-                    color: "#ECE8E1",
-                  }}
-                >
-                  {eventDateDisplay.toUpperCase()} • {eventTimeDisplay.toUpperCase()}
+                <div style={{ display: "flex", fontSize: "12px", fontFamily: "monospace", color: "#8B97A4" }}>
+                  {eventTimeDisplay.toUpperCase()}
                 </div>
               </div>
 
-              <div
-                style={{
-                  display: "flex",
-                  flexDirection: "column",
-                  flex: 1.3,
-                  alignItems: "flex-end",
-                  gap: "4px",
-                }}
-              >
-                <div
-                  style={{
-                    display: "flex",
-                    fontSize: "11px",
-                    fontFamily: "monospace",
-                    fontWeight: 800,
-                    color: "#00E5FF",
-                    letterSpacing: "1.5px",
-                  }}
-                >
-                  LOKASI ACARA
+              <div style={{ display: "flex", flexDirection: "column", flex: 1.3, alignItems: "flex-end", gap: "4px" }}>
+                <div style={{ display: "flex", fontSize: "15px", fontWeight: 900, color: "#ECE8E1" }}>
+                  SMA NEGERI 1 BANTUL
                 </div>
-                <div
-                  style={{
-                    display: "flex",
-                    fontSize: "13px",
-                    fontFamily: "monospace",
-                    fontWeight: "bold",
-                    color: "#ECE8E1",
-                    textAlign: "right",
-                  }}
-                >
-                  SMA NEGERI 1 BANTUL • RUANG YUDISTIRA (LANTAI 2) • JL. KHA WAKHID HASYIM 99, BANTUL
+                <div style={{ display: "flex", fontSize: "11px", fontFamily: "monospace", color: "#8B97A4", textAlign: "right" }}>
+                  RUANG YUDISTIRA (LANTAI 2) • JL. KHA WAKHID HASYIM 99, BANTUL
                 </div>
               </div>
             </div>
@@ -868,7 +752,7 @@ export async function GET(
                 justifyContent: "space-between",
                 alignItems: "center",
                 borderTop: "1px solid #243545",
-                paddingTop: "12px",
+                paddingTop: "10px",
                 fontFamily: "monospace",
                 fontSize: "11px",
               }}
@@ -880,6 +764,12 @@ export async function GET(
                 TACTICAL ACCESS PASS v2026
               </span>
             </div>
+          </div>
+
+          {/* Garis Aksen Ganda Bawah */}
+          <div style={{ display: "flex", width: "100%", height: "8px" }}>
+            <div style={{ width: "50%", height: "8px", backgroundColor: "#FF4655" }} />
+            <div style={{ width: "50%", height: "8px", backgroundColor: "#00E5FF" }} />
           </div>
         </div>
       </div>

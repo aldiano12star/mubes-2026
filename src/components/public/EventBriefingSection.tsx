@@ -24,45 +24,61 @@ export interface RundownItem {
   description: string;
 }
 
-type VenuePinCode = "A" | "P" | "R";
+type VenuePinCode = "A" | "R" | "P";
 
 interface VenuePin {
   code: VenuePinCode;
+  pinLabel: string;
+  pillLabel: string;
   title: string;
   subtitle: string;
   color: string;
   dotClass: string;
   badgeClass: string;
+  pillActiveClass: string;
   positionClass: string;
+  labelOffsetClass: string;
 }
 
 const VENUE_PINS: VenuePin[] = [
   {
     code: "A",
+    pinLabel: "ACARA",
+    pillLabel: "Tempat Acara",
     title: "SITE A • RUANG YUDISTIRA",
-    subtitle: "Gedung Utama Lantai 2 — area tengah-depan gedung utama.",
-    color: "#FF4655",
-    dotClass: "bg-[#FF4655]",
-    badgeClass: "border-[#FF4655] bg-[#FF4655] text-white",
-    positionClass: "top-[36%] left-[44%]",
-  },
-  {
-    code: "P",
-    title: "SPAWN • PARKIR DALAM SEKOLAH",
-    subtitle: "Area halaman/parkir sisi timur/kanan dalam gerbang.",
-    color: "#10B981",
-    dotClass: "bg-[#10B981]",
-    badgeClass: "border-[#10B981] bg-[#10B981] text-[#0F1923]",
-    positionClass: "top-[56%] left-[76%]",
-  },
-  {
-    code: "R",
-    title: "CHECKPOINT • MEJA REGISTRASI",
-    subtitle: "Teras lobi depan gedung utama sebelum naik ke Ruang Yudistira.",
+    subtitle: "Site A • Ruang Yudistira (Gedung Utama Lantai 2).",
     color: "#00E5FF",
     dotClass: "bg-[#00E5FF]",
     badgeClass: "border-[#00E5FF] bg-[#00E5FF] text-[#0F1923]",
-    positionClass: "top-[62%] left-[48%]",
+    pillActiveClass: "bg-[#00E5FF]/15 border-[#00E5FF] text-[#00E5FF]",
+    positionClass: "top-[58.5%] left-[38.5%]",
+    labelOffsetClass: "-translate-x-4 sm:translate-x-0",
+  },
+  {
+    code: "R",
+    pinLabel: "REG",
+    pillLabel: "Registrasi",
+    title: "CHECKPOINT • MEJA REGISTRASI",
+    subtitle: "Checkpoint • Meja Registrasi Peserta (Teras Gedung Utama).",
+    color: "#FF9F1C",
+    dotClass: "bg-[#FF9F1C]",
+    badgeClass: "border-[#FF9F1C] bg-[#FF9F1C] text-[#0F1923]",
+    pillActiveClass: "bg-[#FF9F1C]/15 border-[#FF9F1C] text-[#FF9F1C]",
+    positionClass: "top-[57.0%] left-[43.0%]",
+    labelOffsetClass: "translate-x-4 sm:translate-x-0",
+  },
+  {
+    code: "P",
+    pinLabel: "PARKIR",
+    pillLabel: "Area Parkir",
+    title: "SPAWN • AREA PARKIR",
+    subtitle: "Spawn • Area Parkir Dalam Sekolah.",
+    color: "#FF4655",
+    dotClass: "bg-[#FF4655]",
+    badgeClass: "border-[#FF4655] bg-[#FF4655] text-white",
+    pillActiveClass: "bg-[#FF4655]/15 border-[#FF4655] text-[#FF4655]",
+    positionClass: "top-[73.5%] left-[76.5%]",
+    labelOffsetClass: "translate-x-0",
   },
 ];
 
@@ -197,22 +213,41 @@ export function EventBriefingSection({
           }
         );
       }
-      // 3. Subtle scale reveal untuk foto udara SMA Negeri 1 Bantul
+      // 3. Scroll-Scrubbed Parallax untuk foto udara SMA Negeri 1 Bantul
       if (schoolPhotoRef.current) {
         gsap.fromTo(
           schoolPhotoRef.current,
-          { scale: 1.06 },
+          { yPercent: -4, scale: 1.08 },
           {
-            scale: 1,
-            duration: 0.9,
-            ease: "power2.out",
+            yPercent: 4,
+            scale: 1.08,
+            ease: "none",
             scrollTrigger: {
               trigger: schoolPhotoRef.current,
-              start: "top 85%",
+              start: "top bottom",
+              end: "bottom top",
+              scrub: 0.6,
             },
           }
         );
       }
+
+      // 4. Tactical Clip-Path Wipe Reveal untuk kartu utama
+      gsap.fromTo(
+        ".tactical-wipe-card",
+        { clipPath: "inset(0 0 12% 0)", y: 24, opacity: 0 },
+        {
+          clipPath: "inset(0 0 0% 0)",
+          y: 0,
+          opacity: 1,
+          duration: 0.7,
+          ease: "power3.out",
+          scrollTrigger: {
+            trigger: ".tactical-wipe-card",
+            start: "top 85%",
+          },
+        }
+      );
     }, containerRef);
 
     return () => ctx.revert();
@@ -288,7 +323,7 @@ export function EventBriefingSection({
             <span className="h-px flex-1 bg-[#0F1923]/15" />
           </div>
 
-          <div className="relative border-2 border-[#0F1923] bg-[#0F1923] text-white overflow-hidden shadow-2xl valo-chamfer">
+          <div className="tactical-wipe-card relative border-2 border-[#0F1923] bg-[#0F1923] text-white overflow-hidden shadow-2xl valo-chamfer">
             {/* Top Bar Recon Dossier */}
             <div className="bg-[#0F1923] border-b border-white/10 px-5 py-3 flex items-center justify-between">
               <div className="flex items-center gap-2">
@@ -345,37 +380,38 @@ export function EventBriefingSection({
                         key={pin.code}
                         type="button"
                         onClick={() => setActivePinCode(pin.code)}
-                        aria-label={`Pilih pin ${pin.code}: ${pin.title}`}
+                        aria-label={`Pilih pin ${pin.pinLabel}: ${pin.title}`}
                         aria-pressed={isSelected}
-                        className={`absolute ${pin.positionClass} -translate-x-1/2 -translate-y-1/2 z-10 min-w-[44px] min-h-[44px] flex items-center justify-center cursor-pointer group/pin focus:outline-hidden`}
+                        className={`absolute ${pin.positionClass} -translate-x-1/2 -translate-y-1/2 z-10 min-w-[44px] min-h-[44px] flex flex-col items-center justify-center cursor-pointer group/pin focus:outline-hidden`}
                       >
-                        <span className="relative flex items-center gap-1.5 px-2 py-1 bg-[#0F1923]/90 border border-white/25 backdrop-blur-xs shadow-lg transition-transform group-hover/pin:scale-105">
-                          <span className="relative flex h-2.5 w-2.5 shrink-0">
-                            <span
-                              className={`absolute inline-flex h-full w-full rounded-full opacity-75 animate-ping ${pin.dotClass}`}
-                            />
-                            <span
-                              className={`relative inline-flex rounded-full h-2.5 w-2.5 ${pin.dotClass}`}
-                            />
-                          </span>
+                        <span
+                          className={`relative w-6 h-6 sm:w-7 sm:h-7 rounded-full flex items-center justify-center bg-[#0F1923]/90 border-2 shadow-lg transition-transform group-hover/pin:scale-110`}
+                          style={{ borderColor: pin.color }}
+                        >
                           <span
-                            className={`font-mono font-bold text-[11px] leading-none px-1 py-0.5 border ${
-                              isSelected
-                                ? pin.badgeClass
-                                : "border-white/20 bg-white/10 text-white"
-                            }`}
-                          >
-                            {pin.code}
-                          </span>
+                            className={`absolute inline-flex h-full w-full rounded-full opacity-55 animate-ping ${pin.dotClass}`}
+                          />
+                          <span
+                            className={`relative inline-flex rounded-full h-2.5 w-2.5 ${pin.dotClass}`}
+                          />
+                        </span>
+                        <span
+                          className={`mt-0.5 ${pin.labelOffsetClass} font-mono font-bold text-[10px] leading-none px-1.5 py-0.5 border shadow-md whitespace-nowrap ${
+                            isSelected
+                              ? pin.badgeClass
+                              : "border-white/25 bg-[#0F1923]/95 text-white"
+                          }`}
+                        >
+                          {pin.pinLabel}
                         </span>
                       </button>
                     );
                   })}
                 </div>
 
-                {/* Baris Pill Pemilih Cepat (A, P, R) & 1 Kotak Detail Aktif */}
+                {/* Baris Pill Pemilih Cepat & 1 Kotak Detail Aktif */}
                 <div className="p-3.5 bg-[#14202C] border-t border-white/10 space-y-2.5">
-                  <div className="flex items-center gap-2">
+                  <div className="flex flex-wrap items-center gap-2">
                     {VENUE_PINS.map((pin) => {
                       const isSelected = activePinCode === pin.code;
                       return (
@@ -387,14 +423,14 @@ export function EventBriefingSection({
                           onClick={() => setActivePinCode(pin.code)}
                           className={`min-h-[44px] px-3.5 py-2 border font-mono font-bold text-xs uppercase tracking-wider inline-flex items-center gap-2 transition-colors cursor-pointer ${
                             isSelected
-                              ? "bg-[#0F1923] border-white/50 text-white shadow-sm"
+                              ? `${pin.pillActiveClass} shadow-sm`
                               : "bg-[#0F1923]/50 border-white/15 text-white/65 hover:text-white hover:border-white/30"
                           }`}
                         >
                           <span
                             className={`w-2 h-2 rounded-full shrink-0 ${pin.dotClass}`}
                           />
-                          <span className="whitespace-nowrap">PIN {pin.code}</span>
+                          <span className="whitespace-nowrap">{pin.pillLabel}</span>
                         </motion.button>
                       );
                     })}

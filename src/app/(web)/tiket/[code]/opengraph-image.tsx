@@ -1,7 +1,8 @@
 import { ImageResponse } from "next/og";
+import sharp from "sharp";
 import { prisma } from "@/lib/prisma";
 import { EVENT_DEFAULTS } from "@/lib/constants";
-import { getSabaLogoDataUri } from "@/lib/og";
+import { getSabaLogoDataUri, getSchoolPhotoDataUri } from "@/lib/og";
 
 export const dynamic = "force-dynamic";
 
@@ -13,7 +14,7 @@ export const size = {
 export const contentType = "image/png";
 
 function renderFallbackCard(logoDataUri: string | null) {
-  return new ImageResponse(
+  const imageResponse = new ImageResponse(
     (
       <div
         style={{
@@ -153,6 +154,7 @@ export default async function TicketOpenGraphImage({
   const { code } = await params;
   const normalizedCode = decodeURIComponent(code).trim().toUpperCase();
   const logoDataUri = getSabaLogoDataUri();
+  const schoolPhotoDataUri = getSchoolPhotoDataUri();
 
   if (!normalizedCode) {
     return renderFallbackCard(logoDataUri);
@@ -201,7 +203,7 @@ export default async function TicketOpenGraphImage({
         ? "40px"
         : "46px";
 
-  return new ImageResponse(
+  const imageResponse = new ImageResponse(
     (
       <div
         style={{
@@ -231,6 +233,23 @@ export default async function TicketOpenGraphImage({
             boxSizing: "border-box",
           }}
         >
+          {/* Siluet Halus Foto Udara Sekolah */}
+          {schoolPhotoDataUri && (
+            <img
+              src={schoolPhotoDataUri}
+              alt=""
+              style={{
+                position: "absolute",
+                top: 0,
+                left: 0,
+                width: "1128px",
+                height: "558px",
+                objectFit: "cover",
+                opacity: 0.14,
+              }}
+            />
+          )}
+
           {/* Garis Aksen Ganda Atas */}
           <div
             style={{
@@ -322,7 +341,7 @@ export default async function TicketOpenGraphImage({
                     fontFamily: "monospace",
                   }}
                 >
-                  EVENT PROTOCOL // SABA EXPLOIT
+                  EVENT MUBES // SABA EXPLOIT
                 </div>
                 <div
                   style={{
@@ -335,6 +354,17 @@ export default async function TicketOpenGraphImage({
                 >
                   MUBES 2026
                 </div>
+                {/* Grafik Garis Barcode Dekoratif */}
+                <div
+                  style={{
+                    display: "flex",
+                    width: "100%",
+                    height: "18px",
+                    marginTop: "6px",
+                    backgroundImage:
+                      "repeating-linear-gradient(90deg, #ECE8E1 0 2px, transparent 2px 5px, #ECE8E1 5px 7px, transparent 7px 11px, #ECE8E1 11px 14px, transparent 14px 17px)",
+                  }}
+                />
               </div>
             </div>
 
@@ -373,6 +403,17 @@ export default async function TicketOpenGraphImage({
                 }}
               >
                 {participant.ticketCode}
+                {/* Grafik Garis Barcode Dekoratif */}
+                <div
+                  style={{
+                    display: "flex",
+                    width: "100%",
+                    height: "18px",
+                    marginTop: "6px",
+                    backgroundImage:
+                      "repeating-linear-gradient(90deg, #ECE8E1 0 2px, transparent 2px 5px, #ECE8E1 5px 7px, transparent 7px 11px, #ECE8E1 11px 14px, transparent 14px 17px)",
+                  }}
+                />
               </div>
             </div>
 
@@ -417,6 +458,17 @@ export default async function TicketOpenGraphImage({
                 }}
               >
                 09.00 WIB • SMA Negeri 1 Bantul
+                {/* Grafik Garis Barcode Dekoratif */}
+                <div
+                  style={{
+                    display: "flex",
+                    width: "100%",
+                    height: "18px",
+                    marginTop: "6px",
+                    backgroundImage:
+                      "repeating-linear-gradient(90deg, #ECE8E1 0 2px, transparent 2px 5px, #ECE8E1 5px 7px, transparent 7px 11px, #ECE8E1 11px 14px, transparent 14px 17px)",
+                  }}
+                />
               </div>
             </div>
           </div>
@@ -485,6 +537,17 @@ export default async function TicketOpenGraphImage({
                 }}
               >
                 {entryFeeLabel.toUpperCase()} • {entryFeeAmount.toUpperCase()}
+                {/* Grafik Garis Barcode Dekoratif */}
+                <div
+                  style={{
+                    display: "flex",
+                    width: "100%",
+                    height: "18px",
+                    marginTop: "6px",
+                    backgroundImage:
+                      "repeating-linear-gradient(90deg, #ECE8E1 0 2px, transparent 2px 5px, #ECE8E1 5px 7px, transparent 7px 11px, #ECE8E1 11px 14px, transparent 14px 17px)",
+                  }}
+                />
               </div>
             </div>
 
@@ -569,8 +632,19 @@ export default async function TicketOpenGraphImage({
                     letterSpacing: "1.5px",
                   }}
                 >
-                  DEPT: TECH / REG: ACTIVE
+                  SABA EXPLOIT • REG: ACTIVE
                 </div>
+                {/* Grafik Garis Barcode Dekoratif */}
+                <div
+                  style={{
+                    display: "flex",
+                    width: "100%",
+                    height: "18px",
+                    marginTop: "6px",
+                    backgroundImage:
+                      "repeating-linear-gradient(90deg, #ECE8E1 0 2px, transparent 2px 5px, #ECE8E1 5px 7px, transparent 7px 11px, #ECE8E1 11px 14px, transparent 14px 17px)",
+                  }}
+                />
               </div>
             </div>
 
@@ -612,6 +686,17 @@ export default async function TicketOpenGraphImage({
                 }}
               >
                 TACTICAL ACCESS PASS v2026
+                {/* Grafik Garis Barcode Dekoratif */}
+                <div
+                  style={{
+                    display: "flex",
+                    width: "100%",
+                    height: "18px",
+                    marginTop: "6px",
+                    backgroundImage:
+                      "repeating-linear-gradient(90deg, #ECE8E1 0 2px, transparent 2px 5px, #ECE8E1 5px 7px, transparent 7px 11px, #ECE8E1 11px 14px, transparent 14px 17px)",
+                  }}
+                />
               </div>
             </div>
           </div>
@@ -622,4 +707,16 @@ export default async function TicketOpenGraphImage({
       ...size,
     }
   );
+
+  const rawBuffer = Buffer.from(await imageResponse.arrayBuffer());
+  const optimizedBuffer = await sharp(rawBuffer)
+    .png({ palette: true, quality: 82, compressionLevel: 9 })
+    .toBuffer();
+
+  return new Response(new Uint8Array(optimizedBuffer), {
+    headers: {
+      "Content-Type": "image/png",
+      "Cache-Control": "no-store, max-age=0",
+    },
+  });
 }
