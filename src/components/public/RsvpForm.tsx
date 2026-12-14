@@ -19,9 +19,13 @@ import {
   Ticket,
   ChevronDown,
   Check,
+  Landmark,
+  QrCode,
+  Banknote,
 } from "lucide-react";
 import { toast } from "@/components/ui/Toast";
 import { registerParticipantAction } from "@/actions/registration.actions";
+import { type PaymentMethod } from "@/lib/payment";
 import {
   DIVISIONS,
   PUBLIC_GENERATIONS,
@@ -51,6 +55,7 @@ export function RsvpForm({
   const [generation, setGeneration] = useState<PublicGeneration | "">("");
   const [message, setMessage] = useState("");
   const [isAnonymous, setIsAnonymous] = useState(false);
+  const [paymentMethod, setPaymentMethod] = useState<PaymentMethod>("ONSITE");
   const [websiteUrl, setWebsiteUrl] = useState("");
 
   // Custom Dropdown State
@@ -145,6 +150,7 @@ export function RsvpForm({
         generation,
         message,
         isAnonymous,
+        paymentMethod,
         website_url: websiteUrl,
       });
 
@@ -698,20 +704,92 @@ export function RsvpForm({
                 </label>
               </div>
 
-              {/* Catatan Biaya Kontribusi */}
-              <div className="p-3 bg-[#0F1923] border border-[#00E5FF]/30 flex items-start gap-2.5 text-xs text-ink-muted">
-                <Ticket className="h-4 w-4 text-[#00E5FF] shrink-0 mt-0.5" />
-                <div className="leading-relaxed">
-                  <span className="font-condensed font-bold text-[#00E5FF] tracking-wider uppercase mr-1">
-                    KONTRIBUSI {entryFeeLabel} ({entryFeeAmount}):
-                  </span>
-                  <span>
-                    Biaya dibayarkan saat registrasi di lokasi (sudah termasuk konsumsi dan suvenir resmi).
-                  </span>
+              {/* 7. Pilihan Metode Pembayaran HTM (Rp 20.000 — Radiant Pass) */}
+              <div className="space-y-2.5">
+                <div className="flex items-center justify-between gap-2">
+                  <label className="font-condensed font-bold text-xs tracking-[0.16em] text-white uppercase flex items-center gap-1.5 min-w-0">
+                    <Ticket className="h-3.5 w-3.5 text-[#00E5FF] shrink-0" />
+                    <span className="truncate">
+                      METODE PEMBAYARAN HTM ({entryFeeLabel} • {entryFeeAmount})
+                    </span>
+                  </label>
                 </div>
+
+                <div
+                  role="radiogroup"
+                  aria-label="Pilih Metode Pembayaran HTM"
+                  className="grid grid-cols-1 gap-2.5"
+                >
+                  {[
+                    {
+                      value: "TRANSFER" as const,
+                      title: "Transfer Bank",
+                      desc: "Transfer Rp 20.000 ke rekening panitia (nomor rekening & tombol salin tampil setelah daftar).",
+                      Icon: Landmark,
+                    },
+                    {
+                      value: "QRIS" as const,
+                      title: "QRIS",
+                      desc: "Scan kode QRIS panitia Rp 20.000 lewat m-banking atau e-wallet mana saja.",
+                      Icon: QrCode,
+                    },
+                    {
+                      value: "ONSITE" as const,
+                      title: "Bayar Langsung Hari-H",
+                      desc: "Bayar tunai Rp 20.000 saat registrasi ulang di Ruang Pringgodani.",
+                      Icon: Banknote,
+                    },
+                  ].map(({ value, title, desc, Icon }) => {
+                    const isSelected = paymentMethod === value;
+                    return (
+                      <button
+                        key={value}
+                        type="button"
+                        role="radio"
+                        aria-checked={isSelected}
+                        onClick={() => setPaymentMethod(value)}
+                        className={`min-h-[44px] w-full p-3.5 border text-left flex items-start gap-3 transition-colors cursor-pointer ${
+                          isSelected
+                            ? "bg-[#FF4655]/12 border-[#FF4655] text-white"
+                            : "bg-[#0F1923] border-edge text-ink-muted hover:border-edge-strong hover:text-white"
+                        }`}
+                      >
+                        <Icon
+                          className={`h-4 w-4 shrink-0 mt-0.5 ${
+                            isSelected ? "text-[#FF4655]" : "text-ink-subtle"
+                          }`}
+                        />
+                        <div className="min-w-0 flex-1">
+                          <div className="flex items-center justify-between gap-2">
+                            <span className="font-condensed font-bold uppercase text-xs sm:text-sm tracking-wide text-white truncate">
+                              {title}
+                            </span>
+                            <span
+                              className={`font-mono text-[10px] font-bold uppercase tracking-wider whitespace-nowrap shrink-0 ${
+                                isSelected ? "text-[#FF4655]" : "text-ink-subtle"
+                              }`}
+                            >
+                              {isSelected ? "TERPILIH" : "RP 20.000"}
+                            </span>
+                          </div>
+                          <p className="font-sans text-xs text-ink-muted leading-relaxed mt-0.5">
+                            {desc}
+                          </p>
+                        </div>
+                      </button>
+                    );
+                  })}
+                </div>
+
+                {fieldErrors.paymentMethod && (
+                  <p className="font-sans text-xs text-[#FF4655] flex items-center gap-1 mt-1">
+                    <AlertTriangle className="h-3.5 w-3.5 shrink-0" />
+                    <span>{fieldErrors.paymentMethod[0]}</span>
+                  </p>
+                )}
               </div>
 
-              {/* 7. Tombol Submit */}
+              {/* 8. Tombol Submit */}
               <div className="pt-2">
                 <motion.button
                   type="submit"

@@ -30,9 +30,9 @@ model Participant {
   hasSouvenir        Boolean   @default(false) // Status pengambilan suvenir
   souvenirAt         DateTime?
 
-  // Status Pembayaran HTM (Siap QRIS Statis & Payment Gateway)
-  paymentMethod      String    @default("ONSITE") // "ONSITE" | "QRIS_STATIC" | "PAYMENT_GATEWAY"
-  paymentStatus      String    @default("UNPAID") // "UNPAID" | "PENDING" | "PAID" | "EXPIRED"
+  // Status Pembayaran HTM (Transfer Bank, QRIS Statis, & Bayar Langsung Hari-H)
+  paymentMethod      String    @default("ONSITE") // "TRANSFER" | "QRIS" | "ONSITE"
+  paymentStatus      String    @default("UNPAID") // "UNPAID" | "PAID"
   paymentRef         String?   @unique
   paidAt             DateTime?
 

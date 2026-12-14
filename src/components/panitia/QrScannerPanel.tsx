@@ -684,11 +684,24 @@ export function QrScannerPanel({
                   const isPaid = activeParticipant.paymentStatus === "PAID";
                   return (
                     <div className="pt-2 flex flex-wrap items-center justify-between gap-2 border-t border-zinc-800/80">
-                      <span
-                        className={`px-2.5 py-1 rounded text-[11px] font-mono font-bold uppercase tracking-wider whitespace-nowrap ${paymentMeta.badgeClass}`}
-                      >
-                        {paymentMeta.label}
-                      </span>
+                      <div className="flex flex-wrap items-center gap-1.5">
+                        <span
+                          className={`px-2 py-1 rounded text-[10px] font-mono font-bold uppercase tracking-wider whitespace-nowrap ${paymentMeta.methodBadgeClass}`}
+                        >
+                          {paymentMeta.methodShortLabel}
+                        </span>
+                        <span
+                          className={`px-2.5 py-1 rounded text-[11px] font-mono font-bold uppercase tracking-wider whitespace-nowrap ${
+                            isPaid
+                              ? "bg-emerald-500/15 text-emerald-400 border border-emerald-500/35"
+                              : "bg-amber-500/15 text-amber-400 border border-amber-500/35"
+                          }`}
+                        >
+                          {isPaid
+                            ? "HTM SUDAH LUNAS"
+                            : "BELUM BAYAR • TAGIH RP 20.000"}
+                        </span>
+                      </div>
                       <button
                         type="button"
                         disabled={loadingField !== null}
@@ -714,7 +727,9 @@ export function QrScannerPanel({
                         className="min-h-[44px] px-3 py-1.5 rounded-lg border border-zinc-700 bg-zinc-950 hover:bg-zinc-800 text-zinc-200 text-xs font-medium inline-flex items-center gap-1.5 transition-colors cursor-pointer disabled:opacity-50 whitespace-nowrap"
                       >
                         <Wallet className="h-3.5 w-3.5 shrink-0" />
-                        <span>{isPaid ? "Batalkan Lunas" : "Tandai Lunas"}</span>
+                        <span>
+                          {isPaid ? "Batalkan Lunas" : "Tandai Lunas Sekarang"}
+                        </span>
                       </button>
                     </div>
                   );

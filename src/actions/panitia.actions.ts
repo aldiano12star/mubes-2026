@@ -291,6 +291,7 @@ export async function createOnTheSpotAction(
             division: created.division,
             generation: created.generation,
             whatsapp: created.whatsapp,
+            paymentMethod: created.paymentMethod,
           },
           settingsData
         );
@@ -519,6 +520,7 @@ export async function resendPanitiaWhatsappAction(
         division: participant.division,
         generation: participant.generation,
         whatsapp: participant.whatsapp,
+        paymentMethod: participant.paymentMethod,
       },
       {
         eventDateDisplay:

@@ -33,6 +33,7 @@ interface ParticipantsTablePanelProps {
 }
 
 type StatusFilter = "all" | "checkedIn" | "notCheckedIn" | "ots";
+type PaymentFilter = "all" | "paid" | "unpaid";
 
 export function ParticipantsTablePanel({
   participants,
@@ -43,6 +44,7 @@ export function ParticipantsTablePanel({
 
   const [searchQuery, setSearchQuery] = useState("");
   const [statusFilter, setStatusFilter] = useState<StatusFilter>("all");
+  const [paymentFilter, setPaymentFilter] = useState<PaymentFilter>("all");
   const [genFilter, setGenFilter] = useState<string>("all");
   const [loadingRowId, setLoadingRowId] = useState<string | null>(null);
 
@@ -99,12 +101,16 @@ export function ParticipantsTablePanel({
       if (statusFilter === "notCheckedIn" && p.isCheckedIn) return false;
       if (statusFilter === "ots" && !p.isOnTheSpot) return false;
 
+      // Filter status pembayaran HTM
+      if (paymentFilter === "paid" && p.paymentStatus !== "PAID") return false;
+      if (paymentFilter === "unpaid" && p.paymentStatus === "PAID") return false;
+
       // Filter generasi
       if (genFilter !== "all" && p.generation !== genFilter) return false;
 
       return true;
     });
-  }, [participants, searchQuery, statusFilter, genFilter]);
+  }, [participants, searchQuery, statusFilter, paymentFilter, genFilter]);
 
   // Handler toggle status cepat langsung dari baris tabel
   const handleToggle = async (
@@ -162,7 +168,7 @@ export function ParticipantsTablePanel({
         {/* Baris Filter Multi-Kriteria */}
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-3 pt-2 border-t border-zinc-800/80">
           {/* 1. Pencarian Input */}
-          <div className="lg:col-span-5 relative">
+          <div className="lg:col-span-4 relative">
             <input
               type="text"
               value={searchQuery}
@@ -184,21 +190,34 @@ export function ParticipantsTablePanel({
           </div>
 
           {/* 2. Filter Status Kehadiran */}
-          <div className="lg:col-span-4">
+          <div className="lg:col-span-3">
             <select
               value={statusFilter}
               onChange={(e) => setStatusFilter(e.target.value as StatusFilter)}
               className="w-full min-h-[44px] px-3.5 py-2 bg-zinc-950 border border-zinc-800 rounded-lg hover:border-zinc-700 focus:border-rose-500 focus:outline-hidden text-zinc-200 text-xs transition-colors cursor-pointer"
             >
-              <option value="all">Semua Status Kehadiran</option>
+              <option value="all">Semua Kehadiran</option>
               <option value="checkedIn">Sudah Hadir</option>
               <option value="notCheckedIn">Belum Hadir</option>
               <option value="ots">Tamu OTS Saja</option>
             </select>
           </div>
 
-          {/* 3. Filter Generasi */}
+          {/* 3. Filter Status Pembayaran HTM */}
           <div className="lg:col-span-3">
+            <select
+              value={paymentFilter}
+              onChange={(e) => setPaymentFilter(e.target.value as PaymentFilter)}
+              className="w-full min-h-[44px] px-3.5 py-2 bg-zinc-950 border border-zinc-800 rounded-lg hover:border-zinc-700 focus:border-rose-500 focus:outline-hidden text-zinc-200 text-xs transition-colors cursor-pointer"
+            >
+              <option value="all">Semua Status HTM</option>
+              <option value="paid">Lunas</option>
+              <option value="unpaid">Belum Bayar</option>
+            </select>
+          </div>
+
+          {/* 4. Filter Generasi */}
+          <div className="lg:col-span-2">
             <select
               value={genFilter}
               onChange={(e) => setGenFilter(e.target.value)}
@@ -289,17 +308,28 @@ export function ParticipantsTablePanel({
 
                       {/* Status HTM & Tombol Cepat */}
                       <td className="py-3 px-4 text-center whitespace-nowrap">
-                        <div className="inline-flex flex-col items-center gap-1">
-                          <span
-                            className={`px-2 py-0.5 rounded text-[10px] font-semibold uppercase tracking-wider ${paymentMeta.badgeClass}`}
-                          >
-                            {paymentMeta.shortLabel}
-                          </span>
+                        <div className="inline-flex flex-col items-center gap-1.5">
+                          <div className="inline-flex items-center gap-1">
+                            <span
+                              className={`px-1.5 py-0.5 rounded text-[10px] font-mono font-semibold uppercase tracking-wider ${paymentMeta.methodBadgeClass}`}
+                            >
+                              {paymentMeta.methodShortLabel}
+                            </span>
+                            <span
+                              className={`px-2 py-0.5 rounded text-[10px] font-semibold uppercase tracking-wider ${
+                                isPaid
+                                  ? paymentMeta.badgeClass
+                                  : "bg-amber-500/15 text-amber-400 border border-amber-500/35"
+                              }`}
+                            >
+                              {paymentMeta.shortLabel}
+                            </span>
+                          </div>
                           <button
                             type="button"
                             disabled={isLoadingPayment}
                             onClick={() => handleTogglePayment(p)}
-                            className="min-h-[32px] px-2 py-0.5 bg-zinc-950 hover:bg-zinc-800 text-zinc-300 border border-zinc-800 hover:border-zinc-700 rounded text-[11px] inline-flex items-center gap-1 transition-colors cursor-pointer disabled:opacity-50"
+                            className="min-h-[36px] px-2.5 py-1 bg-zinc-950 hover:bg-zinc-800 text-zinc-300 border border-zinc-800 hover:border-zinc-700 rounded text-[11px] inline-flex items-center gap-1 transition-colors cursor-pointer disabled:opacity-50"
                           >
                             {isLoadingPayment ? (
                               <Loader2 className="h-3 w-3 animate-spin shrink-0" />

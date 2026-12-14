@@ -1,15 +1,24 @@
 /**
- * Modul Adapter Pembayaran HTM Terpusat (Modular Payment Foundation)
- * Siap dikembangkan ke QRIS Statis maupun Payment Gateway (Midtrans/Xendit)
- * tanpa mengubah alur pendaftaran publik yang sudah berjalan.
+ * Konfigurasi & Helper Pembayaran HTM Terpusat (MUBES SABA EXPLOIT 2026)
+ * Mendukung 3 metode: Transfer Bank ("TRANSFER"), QRIS Statis ("QRIS"), dan Bayar Langsung Hari-H ("ONSITE").
  */
 
-export type PaymentMode = "ONSITE_ONLY" | "QRIS_STATIC" | "PAYMENT_GATEWAY";
-export type PaymentMethod = "ONSITE" | "QRIS_STATIC" | "PAYMENT_GATEWAY";
-export type PaymentStatus = "UNPAID" | "PENDING" | "PAID" | "EXPIRED";
+export type PaymentMethod = "TRANSFER" | "QRIS" | "ONSITE";
+export type PaymentStatus = "UNPAID" | "PAID";
 
-export const ACTIVE_PAYMENT_MODE: PaymentMode = "ONSITE_ONLY";
 export const EVENT_HTM_AMOUNT = 20000;
+
+export const PAYMENT_CONFIG = {
+  bankName:
+    process.env.NEXT_PUBLIC_BANK_NAME ||
+    "BRI / BCA / Mandiri (Isi Nama Bank)",
+  bankAccountNumber:
+    process.env.NEXT_PUBLIC_BANK_ACCOUNT || "0000-0000-0000",
+  bankAccountHolder:
+    process.env.NEXT_PUBLIC_BANK_HOLDER || "Bendahara Mubes Saba ExploIT",
+  confirmationWhatsapp:
+    process.env.NEXT_PUBLIC_FINANCE_WA || "6289510228982",
+} as const;
 
 /**
  * Memformat angka nominal ke format Rupiah Indonesia (contoh: Rp 20.000)
@@ -18,21 +27,64 @@ export function formatRupiah(amount: number = EVENT_HTM_AMOUNT): string {
   return `Rp ${new Intl.NumberFormat("id-ID").format(amount)}`;
 }
 
+/**
+ * Normalisasi metode pembayaran dari database/input
+ */
+export function normalizePaymentMethod(method?: string | null): PaymentMethod {
+  const upper = method?.trim().toUpperCase();
+  if (upper === "TRANSFER") return "TRANSFER";
+  if (upper === "QRIS" || upper === "QRIS_STATIC") return "QRIS";
+  return "ONSITE";
+}
+
+/**
+ * Mengembalikan label metode pembayaran yang ramah dibaca
+ */
+export function getPaymentMethodLabel(method?: string | null): string {
+  const normalized = normalizePaymentMethod(method);
+  switch (normalized) {
+    case "TRANSFER":
+      return "Transfer Bank";
+    case "QRIS":
+      return "QRIS";
+    case "ONSITE":
+    default:
+      return "Bayar Langsung Hari-H";
+  }
+}
+
+/**
+ * Mengembalikan label ringkas metode pembayaran untuk badge tabel/dashboard
+ */
+export function getPaymentMethodShortLabel(method?: string | null): string {
+  const normalized = normalizePaymentMethod(method);
+  switch (normalized) {
+    case "TRANSFER":
+      return "TRANSFER";
+    case "QRIS":
+      return "QRIS";
+    case "ONSITE":
+    default:
+      return "HARI-H";
+  }
+}
+
 export interface PaymentStatusMeta {
   status: PaymentStatus;
   method: PaymentMethod;
   label: string;
   shortLabel: string;
   methodLabel: string;
-  tone: "paid" | "pending" | "unpaid" | "expired";
+  methodShortLabel: string;
+  methodBadgeClass: string;
+  tone: "paid" | "pending" | "onsite";
   badgeClass: string;
-  ticketBarClass: string;
 }
 
-const METHOD_LABELS: Record<PaymentMethod, string> = {
-  ONSITE: "Bayar di Lokasi (OTS)",
-  QRIS_STATIC: "QRIS Statis",
-  PAYMENT_GATEWAY: "Payment Gateway",
+const METHOD_BADGE_CLASSES: Record<PaymentMethod, string> = {
+  TRANSFER: "bg-indigo-500/15 text-indigo-300 border border-indigo-500/35",
+  QRIS: "bg-purple-500/15 text-purple-300 border border-purple-500/35",
+  ONSITE: "bg-[#00E5FF]/15 text-[#00E5FF] border border-[#00E5FF]/35",
 };
 
 /**
@@ -42,120 +94,69 @@ export function getPaymentStatusMeta(
   paymentStatus?: string | null,
   paymentMethod?: string | null
 ): PaymentStatusMeta {
-  const normalizedStatus = (paymentStatus?.toUpperCase() ?? "UNPAID") as PaymentStatus;
-  const normalizedMethod = (paymentMethod?.toUpperCase() ?? "ONSITE") as PaymentMethod;
-  const methodLabel = METHOD_LABELS[normalizedMethod] ?? METHOD_LABELS.ONSITE;
+  const normalizedStatus: PaymentStatus =
+    paymentStatus?.trim().toUpperCase() === "PAID" ? "PAID" : "UNPAID";
+  const normalizedMethod = normalizePaymentMethod(paymentMethod);
+  const methodLabel = getPaymentMethodLabel(normalizedMethod);
+  const methodShortLabel = getPaymentMethodShortLabel(normalizedMethod);
+  const methodBadgeClass = METHOD_BADGE_CLASSES[normalizedMethod];
   const formattedUpper = formatRupiah(EVENT_HTM_AMOUNT).toUpperCase();
 
-  switch (normalizedStatus) {
-    case "PAID":
-      return {
-        status: "PAID",
-        method: normalizedMethod,
-        label: `HTM LUNAS • ${formattedUpper}`,
-        shortLabel: "LUNAS",
-        methodLabel,
-        tone: "paid",
-        badgeClass:
-          "bg-emerald-500/15 text-emerald-400 border border-emerald-500/35",
-        ticketBarClass:
-          "bg-emerald-500/15 border-emerald-500/40 text-emerald-300",
-      };
-    case "PENDING":
-      return {
-        status: "PENDING",
-        method: normalizedMethod,
-        label: "MENUNGGU PEMBAYARAN",
-        shortLabel: "PENDING",
-        methodLabel,
-        tone: "pending",
-        badgeClass:
-          "bg-amber-500/15 text-amber-400 border border-amber-500/35",
-        ticketBarClass:
-          "bg-amber-500/15 border-amber-500/40 text-amber-300",
-      };
-    case "EXPIRED":
-      return {
-        status: "EXPIRED",
-        method: normalizedMethod,
-        label: "PEMBAYARAN KADALUARSA",
-        shortLabel: "KADALUARSA",
-        methodLabel,
-        tone: "expired",
-        badgeClass:
-          "bg-rose-500/15 text-rose-400 border border-rose-500/35",
-        ticketBarClass:
-          "bg-rose-500/15 border-rose-500/40 text-rose-300",
-      };
-    case "UNPAID":
-    default:
-      return {
-        status: "UNPAID",
-        method: normalizedMethod,
-        label: `BELUM BAYAR • ${formattedUpper}`,
-        shortLabel: "BELUM BAYAR",
-        methodLabel,
-        tone: "unpaid",
-        badgeClass:
-          "bg-amber-500/15 text-amber-400 border border-amber-500/35",
-        ticketBarClass:
-          "bg-[#14202C] border-[#F59E0B]/50 text-[#F59E0B]",
-      };
-  }
-}
-
-export interface InitializePaymentInput {
-  ticketCode: string;
-  fullName: string;
-  amount?: number;
-  whatsapp?: string | null;
-}
-
-export interface InitializePaymentResult {
-  mode: PaymentMode;
-  method: PaymentMethod;
-  status: PaymentStatus;
-  amount: number;
-  paymentRef?: string;
-  qrImageUrl?: string;
-  snapToken?: string;
-  redirectUrl?: string;
-}
-
-/**
- * Kerangka inisialisasi pembayaran peserta.
- * Saat ACTIVE_PAYMENT_MODE === "ONSITE_ONLY", langsung mengembalikan mode onsite UNPAID.
- * Siap diperluas untuk menghasilkan qrImageUrl (QRIS_STATIC) atau snapToken/redirectUrl (PAYMENT_GATEWAY).
- */
-export async function initializeParticipantPayment(
-  input: InitializePaymentInput
-): Promise<InitializePaymentResult> {
-  const amount = input.amount ?? EVENT_HTM_AMOUNT;
-
-  if (ACTIVE_PAYMENT_MODE === "QRIS_STATIC") {
+  if (normalizedStatus === "PAID") {
     return {
-      mode: "QRIS_STATIC",
-      method: "QRIS_STATIC",
-      status: "PENDING",
-      amount,
-      qrImageUrl: "/images/payment/qris-static.png",
+      status: "PAID",
+      method: normalizedMethod,
+      label: `HTM LUNAS • ${formattedUpper}`,
+      shortLabel: "LUNAS",
+      methodLabel,
+      methodShortLabel,
+      methodBadgeClass,
+      tone: "paid",
+      badgeClass:
+        "bg-emerald-500/15 text-emerald-400 border border-emerald-500/35",
     };
   }
 
-  if (ACTIVE_PAYMENT_MODE === "PAYMENT_GATEWAY") {
+  if (normalizedMethod === "TRANSFER") {
     return {
-      mode: "PAYMENT_GATEWAY",
-      method: "PAYMENT_GATEWAY",
-      status: "PENDING",
-      amount,
-      paymentRef: `HTM-${input.ticketCode}`,
+      status: "UNPAID",
+      method: "TRANSFER",
+      label: `MENUNGGU TRANSFER • ${formattedUpper}`,
+      shortLabel: "BELUM BAYAR",
+      methodLabel,
+      methodShortLabel,
+      methodBadgeClass,
+      tone: "pending",
+      badgeClass:
+        "bg-amber-500/15 text-amber-400 border border-amber-500/35",
+    };
+  }
+
+  if (normalizedMethod === "QRIS") {
+    return {
+      status: "UNPAID",
+      method: "QRIS",
+      label: `MENUNGGU BAYAR QRIS • ${formattedUpper}`,
+      shortLabel: "BELUM BAYAR",
+      methodLabel,
+      methodShortLabel,
+      methodBadgeClass,
+      tone: "pending",
+      badgeClass:
+        "bg-amber-500/15 text-amber-400 border border-amber-500/35",
     };
   }
 
   return {
-    mode: "ONSITE_ONLY",
-    method: "ONSITE",
     status: "UNPAID",
-    amount,
+    method: "ONSITE",
+    label: `BAYAR LANGSUNG HARI-H • ${formattedUpper}`,
+    shortLabel: "BELUM BAYAR",
+    methodLabel,
+    methodShortLabel,
+    methodBadgeClass,
+    tone: "onsite",
+    badgeClass:
+      "bg-[#00E5FF]/15 text-[#00E5FF] border border-[#00E5FF]/40",
   };
 }

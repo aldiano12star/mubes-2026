@@ -2,6 +2,8 @@ import React from "react";
 import type { Metadata } from "next";
 import Image from "next/image";
 import { notFound } from "next/navigation";
+import fs from "node:fs";
+import path from "node:path";
 import QRCode from "qrcode";
 import {
   Calendar,
@@ -12,7 +14,7 @@ import {
 } from "lucide-react";
 import { prisma } from "@/lib/prisma";
 import { EVENT_DEFAULTS } from "@/lib/constants";
-import { ACTIVE_PAYMENT_MODE, getPaymentStatusMeta } from "@/lib/payment";
+import { getPaymentStatusMeta } from "@/lib/payment";
 import { TiltTicketCard } from "@/components/public/TiltTicketCard";
 import { TicketActions } from "@/components/public/TicketActions";
 import { TicketPaymentSlot } from "@/components/public/TicketPaymentSlot";
@@ -152,6 +154,13 @@ export default async function TicketPage({
     participant.paymentMethod
   );
 
+  // Deteksi otomatis file QRIS statis panitia (qris-mubes.png / qris-mubes.jpg)
+  const qrisCandidates = ["qris-mubes.png", "qris-mubes.jpg"] as const;
+  const detectedQris = qrisCandidates.find((file) =>
+    fs.existsSync(path.join(process.cwd(), "public", "images", file))
+  );
+  const qrisImageUrl = detectedQris ? `/images/${detectedQris}` : null;
+
   return (
     <div className="max-w-2xl mx-auto px-4 sm:px-6 space-y-6 py-8">
       {/* ── HEADER HUD KOORDINAT ── */}
@@ -229,13 +238,13 @@ export default async function TicketPage({
         </div>
       )}
 
-      {/* ── SLOT MODULAR PEMBAYARAN HTM (AKTIF KETIKA MODE NON-ONSITE) ── */}
+      {/* ── PANEL PANDUAN PEMBAYARAN HTM ── */}
       <TicketPaymentSlot
         ticketCode={participant.ticketCode}
         fullName={participant.fullName}
         paymentStatus={participant.paymentStatus}
         paymentMethod={participant.paymentMethod}
-        mode={ACTIVE_PAYMENT_MODE}
+        qrisImageUrl={qrisImageUrl}
       />
 
       {/* ── KARTU VISUAL VALORANT TACTICAL BOARDING PASS (SESUAI REFERENSI) ── */}

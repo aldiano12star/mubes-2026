@@ -6,12 +6,15 @@
  * tanpa menggagalkan transaksi pendaftaran peserta meskipun gateway eksternal sedang offline.
  */
 
+import { normalizePaymentMethod } from "@/lib/payment";
+
 export interface WhatsappParticipantData {
   fullName: string;
   ticketCode: string;
   division: string;
   generation: string;
   whatsapp?: string | null;
+  paymentMethod?: string | null;
 }
 
 export interface WhatsappSettingsData {
@@ -41,6 +44,14 @@ export function composeTicketWhatsappMessage(
   const eventLocation =
     settings.eventLocation || "SMA Negeri 1 Bantul (Ruang Pringgodani)";
 
+  const paymentMethod = normalizePaymentMethod(participant.paymentMethod);
+  const htmLine =
+    paymentMethod === "TRANSFER"
+      ? "• *HTM:* Radiant Pass (Rp 20.000 — Transfer Bank, cek nomor rekening di link E-Ticket)"
+      : paymentMethod === "QRIS"
+        ? "• *HTM:* Radiant Pass (Rp 20.000 — QRIS, cek kode QR di link E-Ticket)"
+        : "• *HTM:* Radiant Pass (Rp 20.000 — bayar tunai langsung saat Hari-H)";
+
   return (
     `*KONFIRMASI KEHADIRAN • MUBES SABA EXPLOIT 2026*\n` +
     `_One Vision, Timeless Memories_\n\n` +
@@ -48,7 +59,7 @@ export function composeTicketWhatsappMessage(
     `Registrasi kehadiranmu telah tercatat. Berikut detail akses resmimu:\n\n` +
     `• *Kode Tiket:* \`${participant.ticketCode}\`\n` +
     `• *Identitas:* ${participant.generation} • ${participant.division}\n` +
-    `• *HTM:* Radiant Pass (Rp 20.000 — bayar di lokasi)\n\n` +
+    `${htmLine}\n\n` +
     `*WAKTU & LOKASI ACARA*\n` +
     `• *Hari/Tanggal:* ${eventDate}\n` +
     `• *Waktu:* ${eventTime}\n` +

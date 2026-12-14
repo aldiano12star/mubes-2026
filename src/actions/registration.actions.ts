@@ -8,7 +8,6 @@ import {
   type ActionResponse,
 } from "@/lib/validations";
 import { formatTicketCode, EVENT_DEFAULTS } from "@/lib/constants";
-import { initializeParticipantPayment } from "@/lib/payment";
 import { sendTicketWhatsapp, type SendWhatsappResult } from "@/lib/whatsapp";
 
 async function dispatchTicketWhatsapp(
@@ -19,6 +18,7 @@ async function dispatchTicketWhatsapp(
     division: string;
     generation: string;
     whatsapp: string | null;
+    paymentMethod?: string | null;
   },
   settings: {
     eventDateDisplay?: string | null;
@@ -41,6 +41,7 @@ async function dispatchTicketWhatsapp(
       division: participant.division,
       generation: participant.generation,
       whatsapp: participant.whatsapp,
+      paymentMethod: participant.paymentMethod,
     },
     settingsData
   );
@@ -162,11 +163,6 @@ export async function registerParticipantAction(
 
           const nextSeq = (last?.ticketSequence ?? 0) + 1;
           const ticketCode = formatTicketCode(nextSeq);
-          const paymentInit = await initializeParticipantPayment({
-            ticketCode,
-            fullName: data.fullName,
-            whatsapp: data.whatsapp,
-          });
 
           return await tx.participant.create({
             data: {
@@ -179,9 +175,8 @@ export async function registerParticipantAction(
               message: data.message || null,
               isAnonymous: data.isAnonymous,
               isOnTheSpot: false,
-              paymentMethod: paymentInit.method,
-              paymentStatus: paymentInit.status,
-              paymentRef: paymentInit.paymentRef ?? null,
+              paymentMethod: data.paymentMethod,
+              paymentStatus: "UNPAID",
             },
           });
         });
