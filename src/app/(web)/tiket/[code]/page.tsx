@@ -247,6 +247,12 @@ export default async function TicketPage({
         paymentStatus={participant.paymentStatus}
         paymentMethod={participant.paymentMethod}
         qrisImageUrl={qrisImageUrl}
+        paymentProofUrl={participant.paymentProofUrl}
+        paymentProofUploadedAt={
+          participant.paymentProofUploadedAt
+            ? participant.paymentProofUploadedAt.toISOString()
+            : null
+        }
       />
 
       {/* ── KARTU VISUAL VALORANT TACTICAL BOARDING PASS (SESUAI REFERENSI) ── */}

@@ -6,7 +6,7 @@
  * tanpa menggagalkan transaksi pendaftaran peserta meskipun gateway eksternal sedang offline.
  */
 
-import { normalizePaymentMethod } from "@/lib/payment";
+import { normalizePaymentMethod, PAYMENT_CONFIG } from "@/lib/payment";
 
 export interface WhatsappParticipantData {
   fullName: string;
@@ -71,33 +71,17 @@ export function composeTicketWhatsappMessage(
 }
 
 /**
- * Mengirimkan E-Ticket via WhatsApp Gateway Adapter (Fonnte Ready)
+ * Mengirimkan pesan WhatsApp via Fonnte REST API dengan timeout 10 detik dan graceful fallback
  */
-export async function sendTicketWhatsapp(
-  participant: WhatsappParticipantData,
-  settings: WhatsappSettingsData
-): Promise<SendWhatsappResult> {
-  const targetWhatsapp = participant.whatsapp?.trim();
-
-  // 1. Validasi keberadaan nomor WhatsApp (OTS bisa saja tanpa nomor WA)
-  if (!targetWhatsapp) {
-    return {
-      sent: false,
-      skipped: true,
-      reason: "Nomor WhatsApp tidak tersedia (tamu OTS).",
-    };
-  }
-
-  const appUrl = (
-    process.env.NEXT_PUBLIC_APP_URL || "https://mubes-2026.vercel.app"
-  ).replace(/\/$/, "");
-
+async function postFonnteMessage(options: {
+  target: string;
+  message: string;
+  imageUrl?: string;
+}): Promise<SendWhatsappResult> {
   const fonnteToken = process.env.FONNTE_TOKEN?.trim() || "";
   const apiUrl =
     process.env.FONNTE_API_URL?.trim() || "https://api.fonnte.com/send";
-  const sendImage = process.env.FONNTE_SEND_IMAGE === "true";
 
-  // 2. Graceful fallback jika token belum diisi atau masih berupa nilai placeholder
   if (!fonnteToken || fonnteToken.includes("isi_token_")) {
     console.warn(
       "[WhatsApp Adapter] FONNTE_TOKEN belum dikonfigurasi, pengiriman dilewati (graceful fallback)."
@@ -109,20 +93,16 @@ export async function sendTicketWhatsapp(
     };
   }
 
-  const message = composeTicketWhatsappMessage(participant, settings, appUrl);
-
   const formData = new FormData();
-  formData.append("target", targetWhatsapp);
-  formData.append("message", message);
+  formData.append("target", options.target);
+  formData.append("message", options.message);
   formData.append("countryCode", "62");
   formData.append("preview", "true");
 
-  // Hanya kirim properti "url" jika akun Fonnte mendukung pengiriman gambar
-  if (sendImage) {
-    formData.append("url", `${appUrl}/api/ticket-image/${participant.ticketCode}`);
+  if (options.imageUrl) {
+    formData.append("url", options.imageUrl);
   }
 
-  // 3. Panggilan API dengan timeout 10 detik agar tidak menggantung proses registrasi
   const controller = new AbortController();
   const timeoutId = setTimeout(() => controller.abort(), 10000);
 
@@ -175,4 +155,79 @@ export async function sendTicketWhatsapp(
   } finally {
     clearTimeout(timeoutId);
   }
+}
+
+/**
+ * Mengirimkan E-Ticket via WhatsApp Gateway Adapter (Fonnte Ready)
+ */
+export async function sendTicketWhatsapp(
+  participant: WhatsappParticipantData,
+  settings: WhatsappSettingsData
+): Promise<SendWhatsappResult> {
+  const targetWhatsapp = participant.whatsapp?.trim();
+
+  if (!targetWhatsapp) {
+    return {
+      sent: false,
+      skipped: true,
+      reason: "Nomor WhatsApp tidak tersedia (tamu OTS).",
+    };
+  }
+
+  const appUrl = (
+    process.env.NEXT_PUBLIC_APP_URL || "https://mubes-2026.vercel.app"
+  ).replace(/\/$/, "");
+  const sendImage = process.env.FONNTE_SEND_IMAGE === "true";
+  const message = composeTicketWhatsappMessage(participant, settings, appUrl);
+
+  return postFonnteMessage({
+    target: targetWhatsapp,
+    message,
+    imageUrl: sendImage
+      ? `${appUrl}/api/ticket-image/${participant.ticketCode}`
+      : undefined,
+  });
+}
+
+export interface TreasurerProofNotificationData {
+  fullName: string;
+  ticketCode: string;
+  division: string;
+  generation: string;
+  uploadedAt: Date;
+}
+
+/**
+ * Mengirimkan notifikasi teks otomatis via Fonnte ke WhatsApp Bendahara
+ * saat peserta mengunggah screenshot bukti pembayaran QRIS.
+ */
+export async function sendPaymentProofNotificationToTreasurer(
+  data: TreasurerProofNotificationData
+): Promise<SendWhatsappResult> {
+  const appUrl = (
+    process.env.NEXT_PUBLIC_APP_URL || "https://mubes-2026.vercel.app"
+  ).replace(/\/$/, "");
+
+  const uploadedAtWib = `${new Intl.DateTimeFormat("id-ID", {
+    day: "2-digit",
+    month: "short",
+    year: "numeric",
+    hour: "2-digit",
+    minute: "2-digit",
+    timeZone: "Asia/Jakarta",
+  }).format(data.uploadedAt)} WIB`;
+
+  const message =
+    `*BUKTI BAYAR QRIS BARU — MUBES 2026*\n\n` +
+    `• *Nama Peserta:* ${data.fullName}\n` +
+    `• *Angkatan/Divisi:* ${data.generation} • ${data.division}\n` +
+    `• *Kode Tiket:* \`${data.ticketCode}\`\n` +
+    `• *Nominal:* Rp 20.000\n` +
+    `• *Waktu Unggah:* ${uploadedAtWib}\n\n` +
+    `Silakan buka ${appUrl}/panitia/dashboard untuk mengecek screenshot bukti bayar dan menekan tombol *Tandai Lunas*.`;
+
+  return postFonnteMessage({
+    target: PAYMENT_CONFIG.confirmationWhatsapp,
+    message,
+  });
 }

@@ -16,7 +16,10 @@ import {
   Loader2,
   Send,
   Wallet,
+  Eye,
+  Image as ImageIcon,
 } from "lucide-react";
+import { Modal } from "@/components/ui/Modal";
 import { toast } from "@/components/ui/Toast";
 import {
   toggleParticipantStatusAction,
@@ -47,6 +50,8 @@ export function ParticipantsTablePanel({
   const [paymentFilter, setPaymentFilter] = useState<PaymentFilter>("all");
   const [genFilter, setGenFilter] = useState<string>("all");
   const [loadingRowId, setLoadingRowId] = useState<string | null>(null);
+  const [proofModalParticipant, setProofModalParticipant] =
+    useState<Participant | null>(null);
 
   const handleResendWhatsapp = async (p: Participant) => {
     const key = `${p.id}-resendWa`;
@@ -325,19 +330,37 @@ export function ParticipantsTablePanel({
                               {paymentMeta.shortLabel}
                             </span>
                           </div>
-                          <button
-                            type="button"
-                            disabled={isLoadingPayment}
-                            onClick={() => handleTogglePayment(p)}
-                            className="min-h-[36px] px-2.5 py-1 bg-zinc-950 hover:bg-zinc-800 text-zinc-300 border border-zinc-800 hover:border-zinc-700 rounded text-[11px] inline-flex items-center gap-1 transition-colors cursor-pointer disabled:opacity-50"
-                          >
-                            {isLoadingPayment ? (
-                              <Loader2 className="h-3 w-3 animate-spin shrink-0" />
-                            ) : (
-                              <Wallet className="h-3 w-3 shrink-0" />
+                          {p.paymentProofUrl && (
+                            <span className="px-2 py-0.5 rounded text-[10px] font-medium bg-sky-500/15 text-sky-300 border border-sky-500/35 inline-flex items-center gap-1">
+                              <ImageIcon className="h-3 w-3 shrink-0" />
+                              <span>Bukti QRIS Tersedia</span>
+                            </span>
+                          )}
+                          <div className="inline-flex items-center gap-1.5">
+                            {p.paymentProofUrl && (
+                              <button
+                                type="button"
+                                onClick={() => setProofModalParticipant(p)}
+                                className="min-h-[44px] px-2.5 py-1 bg-sky-500/15 hover:bg-sky-500/25 text-sky-300 border border-sky-500/35 rounded text-[11px] font-medium inline-flex items-center gap-1 transition-colors cursor-pointer"
+                              >
+                                <Eye className="h-3.5 w-3.5 shrink-0" />
+                                <span>Lihat Bukti</span>
+                              </button>
                             )}
-                            <span>{isPaid ? "Batalkan Lunas" : "Tandai Lunas"}</span>
-                          </button>
+                            <button
+                              type="button"
+                              disabled={isLoadingPayment}
+                              onClick={() => handleTogglePayment(p)}
+                              className="min-h-[44px] px-2.5 py-1 bg-zinc-950 hover:bg-zinc-800 text-zinc-300 border border-zinc-800 hover:border-zinc-700 rounded text-[11px] inline-flex items-center gap-1 transition-colors cursor-pointer disabled:opacity-50"
+                            >
+                              {isLoadingPayment ? (
+                                <Loader2 className="h-3 w-3 animate-spin shrink-0" />
+                              ) : (
+                                <Wallet className="h-3 w-3 shrink-0" />
+                              )}
+                              <span>{isPaid ? "Batalkan Lunas" : "Tandai Lunas"}</span>
+                            </button>
+                          </div>
                         </div>
                       </td>
 
@@ -466,6 +489,99 @@ export function ParticipantsTablePanel({
           </table>
         </div>
       </div>
+
+      {/* Modal Pratinjau Screenshot Bukti Bayar QRIS */}
+      <Modal
+        isOpen={Boolean(proofModalParticipant)}
+        onClose={() => setProofModalParticipant(null)}
+        title={
+          proofModalParticipant
+            ? `Bukti Pembayaran • ${proofModalParticipant.fullName}`
+            : "Bukti Pembayaran"
+        }
+        description={
+          proofModalParticipant
+            ? `${proofModalParticipant.ticketCode} • ${proofModalParticipant.generation} • ${proofModalParticipant.division}`
+            : undefined
+        }
+        footer={
+          proofModalParticipant && (
+            <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-end gap-2">
+              <button
+                type="button"
+                onClick={() => setProofModalParticipant(null)}
+                className="min-h-[44px] px-4 py-2 bg-zinc-900 hover:bg-zinc-800 text-zinc-200 border border-zinc-700 rounded-lg text-xs font-medium cursor-pointer"
+              >
+                Tutup
+              </button>
+              {proofModalParticipant.paymentStatus !== "PAID" ? (
+                <button
+                  type="button"
+                  disabled={
+                    loadingRowId === `${proofModalParticipant.id}-paymentStatus`
+                  }
+                  onClick={async () => {
+                    const target = proofModalParticipant;
+                    await handleTogglePayment(target);
+                    setProofModalParticipant(null);
+                  }}
+                  className="min-h-[44px] px-4 py-2 bg-emerald-600 hover:bg-emerald-500 text-white rounded-lg text-xs font-semibold inline-flex items-center justify-center gap-2 transition-colors cursor-pointer disabled:opacity-50"
+                >
+                  {loadingRowId ===
+                  `${proofModalParticipant.id}-paymentStatus` ? (
+                    <Loader2 className="h-4 w-4 animate-spin shrink-0" />
+                  ) : (
+                    <CheckCircle2 className="h-4 w-4 shrink-0" />
+                  )}
+                  <span>Tandai Lunas Sekarang</span>
+                </button>
+              ) : (
+                <span className="min-h-[44px] px-4 py-2 bg-emerald-500/15 text-emerald-400 border border-emerald-500/35 rounded-lg text-xs font-semibold inline-flex items-center justify-center gap-1.5">
+                  <CheckCircle2 className="h-4 w-4 shrink-0" />
+                  <span>Sudah Lunas</span>
+                </span>
+              )}
+            </div>
+          )
+        }
+      >
+        {proofModalParticipant && (
+          <div className="space-y-3">
+            {proofModalParticipant.paymentProofUploadedAt && (
+              <p className="font-mono text-xs text-zinc-400">
+                Diunggah pada:{" "}
+                <strong className="text-zinc-200">
+                  {new Intl.DateTimeFormat("id-ID", {
+                    day: "2-digit",
+                    month: "short",
+                    year: "numeric",
+                    hour: "2-digit",
+                    minute: "2-digit",
+                    timeZone: "Asia/Jakarta",
+                  }).format(
+                    new Date(proofModalParticipant.paymentProofUploadedAt)
+                  )}{" "}
+                  WIB
+                </strong>
+              </p>
+            )}
+            <div className="bg-zinc-950 border border-zinc-800 rounded-xl p-2 flex items-center justify-center">
+              {proofModalParticipant.paymentProofUrl ? (
+                /* eslint-disable-next-line @next/next/no-img-element */
+                <img
+                  src={proofModalParticipant.paymentProofUrl}
+                  alt={`Bukti pembayaran QRIS ${proofModalParticipant.ticketCode}`}
+                  className="max-h-[60vh] w-auto object-contain rounded"
+                />
+              ) : (
+                <p className="text-xs text-zinc-500 py-8">
+                  Gambar bukti pembayaran tidak tersedia.
+                </p>
+              )}
+            </div>
+          </div>
+        )}
+      </Modal>
     </div>
   );
 }

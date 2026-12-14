@@ -30,11 +30,13 @@ model Participant {
   hasSouvenir        Boolean   @default(false) // Status pengambilan suvenir
   souvenirAt         DateTime?
 
-  // Status Pembayaran HTM (Transfer Bank, QRIS Statis, & Bayar Langsung Hari-H)
-  paymentMethod      String    @default("ONSITE") // "TRANSFER" | "QRIS" | "ONSITE"
-  paymentStatus      String    @default("UNPAID") // "UNPAID" | "PAID"
-  paymentRef         String?   @unique
-  paidAt             DateTime?
+  // Status Pembayaran HTM (QRIS & Bayar Langsung di Tempat)
+  paymentMethod          String    @default("ONSITE") // "QRIS" | "ONSITE"
+  paymentStatus          String    @default("UNPAID") // "UNPAID" | "PAID"
+  paymentRef             String?   @unique
+  paidAt                 DateTime?
+  paymentProofUrl        String?   @db.Text
+  paymentProofUploadedAt DateTime?
 
   // Audit Pengiriman E-Ticket via WhatsApp Gateway
   lastWhatsappSentAt DateTime?
