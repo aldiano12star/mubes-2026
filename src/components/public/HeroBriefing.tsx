@@ -323,14 +323,14 @@ export function HeroBriefing({
           {/* ════ KOLOM KANAN: AGENT SELECT STAGE & 4-ABILITY KIT ════ */}
           <div className="lg:col-span-5 relative flex flex-col items-center">
             {/* Full Agent Character Portrait with Parallax & Free-bleed Stance */}
-            <div className="relative w-full h-[380px] sm:h-[480px] lg:h-[520px] flex items-center justify-center overflow-hidden">
+            <div className="relative w-full h-[380px] sm:h-[480px] lg:h-[520px] flex items-center justify-center overflow-visible">
               {/* Watermark Nama Agent (z-0, tepat di belakang dada/tubuh karakter) */}
               <motion.div
                 style={{ x: bgTextX, y: bgTextY }}
                 aria-hidden="true"
-                className="pointer-events-none select-none absolute inset-x-0 top-[28%] sm:top-[32%] lg:top-1/2 -translate-y-1/2 z-0 flex items-center justify-center overflow-hidden"
+                className="pointer-events-none select-none absolute inset-x-0 top-[28%] sm:top-[32%] lg:top-1/2 -translate-y-1/2 z-0 flex items-center justify-center overflow-visible"
               >
-                <span className="font-display font-black text-[22vw] sm:text-[16vw] lg:text-[170px] leading-none tracking-tighter text-white/[0.045] uppercase select-none whitespace-nowrap">
+                <span className="font-display font-black text-[5.5rem] sm:text-[7.5rem] lg:text-[10.5rem] leading-none tracking-tight text-white/[0.09] uppercase select-none whitespace-nowrap">
                   {currentAgent.name}
                 </span>
               </motion.div>

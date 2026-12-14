@@ -172,9 +172,12 @@ export function EventBriefingSection({
   const activePin =
     VENUE_PINS.find((pin) => pin.code === activePinCode) ?? VENUE_PINS[0];
 
-  // State modal lightbox & zoom denah sekolah
+  // State modal lightbox & zoom denah sekolah (1x - 2.5x)
   const [isBlueprintOpen, setIsBlueprintOpen] = useState(false);
-  const [isBlueprintZoomed, setIsBlueprintZoomed] = useState(false);
+  const [blueprintZoom, setBlueprintZoom] = useState(1);
+  const blueprintScrollRef = useRef<HTMLDivElement>(null);
+  const isPanningRef = useRef(false);
+  const panStartRef = useRef({ x: 0, y: 0, scrollLeft: 0, scrollTop: 0 });
 
   useEffect(() => {
     if (!isBlueprintOpen) return;
@@ -182,17 +185,49 @@ export function EventBriefingSection({
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key === "Escape") {
         setIsBlueprintOpen(false);
-        setIsBlueprintZoomed(false);
+        setBlueprintZoom(1);
       }
     };
 
-    const previousOverflow = document.body.style.overflow;
+    const prevBodyOverflow = document.body.style.overflow;
+    const prevHtmlOverflow = document.documentElement.style.overflow;
+    const prevBodyOverscroll = document.body.style.overscrollBehavior;
+    const prevHtmlOverscroll = document.documentElement.style.overscrollBehavior;
+
     document.body.style.overflow = "hidden";
+    document.documentElement.style.overflow = "hidden";
+    document.body.style.overscrollBehavior = "none";
+    document.documentElement.style.overscrollBehavior = "none";
     window.addEventListener("keydown", handleKeyDown);
 
     return () => {
-      document.body.style.overflow = previousOverflow;
+      document.body.style.overflow = prevBodyOverflow;
+      document.documentElement.style.overflow = prevHtmlOverflow;
+      document.body.style.overscrollBehavior = prevBodyOverscroll;
+      document.documentElement.style.overscrollBehavior = prevHtmlOverscroll;
       window.removeEventListener("keydown", handleKeyDown);
+    };
+  }, [isBlueprintOpen]);
+
+  // Scroll-to-zoom pada area pratinjau denah (1x s/d 2.5x kelipatan 0.25x)
+  useEffect(() => {
+    if (!isBlueprintOpen) return;
+    const container = blueprintScrollRef.current;
+    if (!container) return;
+
+    const handleWheel = (e: WheelEvent) => {
+      e.preventDefault();
+      e.stopPropagation();
+      const delta = e.deltaY < 0 ? 0.25 : -0.25;
+      setBlueprintZoom((prev) => {
+        const next = Math.round((prev + delta) * 100) / 100;
+        return Math.min(2.5, Math.max(1, next));
+      });
+    };
+
+    container.addEventListener("wheel", handleWheel, { passive: false });
+    return () => {
+      container.removeEventListener("wheel", handleWheel);
     };
   }, [isBlueprintOpen]);
 
@@ -510,7 +545,7 @@ export function EventBriefingSection({
                     <button
                       type="button"
                       onClick={() => {
-                        setIsBlueprintZoomed(false);
+                        setBlueprintZoom(1);
                         setIsBlueprintOpen(true);
                       }}
                       className="w-full bg-[#14202C] border border-[#00E5FF]/35 hover:border-[#00E5FF] p-2.5 flex flex-col items-center gap-2 transition-colors cursor-pointer group/denah text-left"
@@ -685,9 +720,9 @@ export function EventBriefingSection({
             aria-label="Pratinjau Denah Sekolah SMA Negeri 1 Bantul"
             onClick={() => {
               setIsBlueprintOpen(false);
-              setIsBlueprintZoomed(false);
+              setBlueprintZoom(1);
             }}
-            className="fixed inset-0 z-50 bg-[#0F1923]/95 backdrop-blur-md flex flex-col items-center justify-center p-4"
+            className="fixed inset-0 z-50 bg-[#0F1923]/95 backdrop-blur-md flex flex-col items-center justify-center p-4 overscroll-contain"
           >
             <div
               onClick={(e) => e.stopPropagation()}
@@ -701,18 +736,20 @@ export function EventBriefingSection({
                 <div className="flex items-center gap-2 shrink-0">
                   <button
                     type="button"
-                    onClick={() => setIsBlueprintZoomed((prev) => !prev)}
+                    onClick={() =>
+                      setBlueprintZoom((prev) => (prev > 1 ? 1 : 1.75))
+                    }
                     className="min-h-[44px] min-w-[44px] px-3 py-2 border border-[#00E5FF]/50 bg-[#00E5FF]/10 hover:bg-[#00E5FF]/20 text-[#00E5FF] font-mono text-xs font-bold uppercase inline-flex items-center justify-center gap-1.5 transition-colors cursor-pointer whitespace-nowrap"
                   >
-                    {isBlueprintZoomed ? (
+                    {blueprintZoom > 1 ? (
                       <>
                         <ZoomOut className="h-4 w-4 shrink-0" />
-                        <span>1x</span>
+                        <span>{blueprintZoom}X</span>
                       </>
                     ) : (
                       <>
                         <ZoomIn className="h-4 w-4 shrink-0" />
-                        <span>1.75x</span>
+                        <span>1X</span>
                       </>
                     )}
                   </button>
@@ -720,7 +757,7 @@ export function EventBriefingSection({
                     type="button"
                     onClick={() => {
                       setIsBlueprintOpen(false);
-                      setIsBlueprintZoomed(false);
+                      setBlueprintZoom(1);
                     }}
                     className="min-h-[44px] min-w-[44px] px-3.5 py-2 bg-[#FF4655] hover:bg-[#e03543] text-white font-mono text-xs font-bold uppercase inline-flex items-center justify-center gap-1.5 transition-colors cursor-pointer whitespace-nowrap"
                   >
@@ -730,21 +767,50 @@ export function EventBriefingSection({
                 </div>
               </div>
 
-              {/* Wadah Gambar Scrollable untuk Zoom */}
-              <div className="flex-1 overflow-auto bg-[#0F1923] border border-white/15 p-2 sm:p-4">
+              {/* Wadah Gambar Scrollable untuk Zoom & Pan */}
+              <div
+                ref={blueprintScrollRef}
+                onMouseDown={(e) => {
+                  if (blueprintZoom <= 1 || !blueprintScrollRef.current) return;
+                  isPanningRef.current = true;
+                  panStartRef.current = {
+                    x: e.clientX,
+                    y: e.clientY,
+                    scrollLeft: blueprintScrollRef.current.scrollLeft,
+                    scrollTop: blueprintScrollRef.current.scrollTop,
+                  };
+                }}
+                onMouseMove={(e) => {
+                  if (!isPanningRef.current || !blueprintScrollRef.current) return;
+                  e.preventDefault();
+                  const dx = e.clientX - panStartRef.current.x;
+                  const dy = e.clientY - panStartRef.current.y;
+                  blueprintScrollRef.current.scrollLeft =
+                    panStartRef.current.scrollLeft - dx;
+                  blueprintScrollRef.current.scrollTop =
+                    panStartRef.current.scrollTop - dy;
+                }}
+                onMouseUp={() => {
+                  isPanningRef.current = false;
+                }}
+                onMouseLeave={() => {
+                  isPanningRef.current = false;
+                }}
+                className={`flex-1 overflow-auto overscroll-contain bg-[#0F1923] border border-white/15 p-2 sm:p-4 select-none ${
+                  blueprintZoom > 1 ? "cursor-grab active:cursor-grabbing" : ""
+                }`}
+              >
                 <div
-                  className={
-                    isBlueprintZoomed
-                      ? "w-[175%] max-w-none mx-auto"
-                      : "w-full mx-auto"
-                  }
+                  style={{ width: `${blueprintZoom * 100}%` }}
+                  className="max-w-none mx-auto transition-[width] duration-150 ease-out"
                 >
                   <Image
                     src={schoolBlueprintSrc}
                     alt="Denah Lengkap Sekolah SMA Negeri 1 Bantul"
                     width={1600}
                     height={1200}
-                    className="w-full h-auto object-contain"
+                    draggable={false}
+                    className="w-full h-auto object-contain pointer-events-none"
                     priority
                   />
                 </div>
