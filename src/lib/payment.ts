@@ -1,23 +1,16 @@
 /**
  * Konfigurasi & Helper Pembayaran HTM Terpusat (MUBES SABA EXPLOIT 2026)
- * Mendukung 3 metode: Transfer Bank ("TRANSFER"), QRIS Statis ("QRIS"), dan Bayar Langsung Hari-H ("ONSITE").
+ * Mendukung 2 metode: QRIS ("QRIS") dan Bayar Langsung di Tempat ("ONSITE").
  */
 
-export type PaymentMethod = "TRANSFER" | "QRIS" | "ONSITE";
+export type PaymentMethod = "QRIS" | "ONSITE";
 export type PaymentStatus = "UNPAID" | "PAID";
 
 export const EVENT_HTM_AMOUNT = 20000;
 
 export const PAYMENT_CONFIG = {
-  bankName:
-    process.env.NEXT_PUBLIC_BANK_NAME ||
-    "BRI / BCA / Mandiri (Isi Nama Bank)",
-  bankAccountNumber:
-    process.env.NEXT_PUBLIC_BANK_ACCOUNT || "0000-0000-0000",
-  bankAccountHolder:
-    process.env.NEXT_PUBLIC_BANK_HOLDER || "Bendahara Mubes Saba ExploIT",
   confirmationWhatsapp:
-    process.env.NEXT_PUBLIC_FINANCE_WA || "6289510228982",
+    process.env.NEXT_PUBLIC_FINANCE_WA || "6289525977979",
 } as const;
 
 /**
@@ -32,7 +25,6 @@ export function formatRupiah(amount: number = EVENT_HTM_AMOUNT): string {
  */
 export function normalizePaymentMethod(method?: string | null): PaymentMethod {
   const upper = method?.trim().toUpperCase();
-  if (upper === "TRANSFER") return "TRANSFER";
   if (upper === "QRIS" || upper === "QRIS_STATIC") return "QRIS";
   return "ONSITE";
 }
@@ -43,13 +35,11 @@ export function normalizePaymentMethod(method?: string | null): PaymentMethod {
 export function getPaymentMethodLabel(method?: string | null): string {
   const normalized = normalizePaymentMethod(method);
   switch (normalized) {
-    case "TRANSFER":
-      return "Transfer Bank";
     case "QRIS":
       return "QRIS";
     case "ONSITE":
     default:
-      return "Bayar Langsung Hari-H";
+      return "Bayar Langsung di Tempat";
   }
 }
 
@@ -59,13 +49,11 @@ export function getPaymentMethodLabel(method?: string | null): string {
 export function getPaymentMethodShortLabel(method?: string | null): string {
   const normalized = normalizePaymentMethod(method);
   switch (normalized) {
-    case "TRANSFER":
-      return "TRANSFER";
     case "QRIS":
       return "QRIS";
     case "ONSITE":
     default:
-      return "HARI-H";
+      return "BAYAR DI TEMPAT";
   }
 }
 
@@ -82,7 +70,6 @@ export interface PaymentStatusMeta {
 }
 
 const METHOD_BADGE_CLASSES: Record<PaymentMethod, string> = {
-  TRANSFER: "bg-indigo-500/15 text-indigo-300 border border-indigo-500/35",
   QRIS: "bg-purple-500/15 text-purple-300 border border-purple-500/35",
   ONSITE: "bg-[#00E5FF]/15 text-[#00E5FF] border border-[#00E5FF]/35",
 };
@@ -117,26 +104,11 @@ export function getPaymentStatusMeta(
     };
   }
 
-  if (normalizedMethod === "TRANSFER") {
-    return {
-      status: "UNPAID",
-      method: "TRANSFER",
-      label: `MENUNGGU TRANSFER • ${formattedUpper}`,
-      shortLabel: "BELUM BAYAR",
-      methodLabel,
-      methodShortLabel,
-      methodBadgeClass,
-      tone: "pending",
-      badgeClass:
-        "bg-amber-500/15 text-amber-400 border border-amber-500/35",
-    };
-  }
-
   if (normalizedMethod === "QRIS") {
     return {
       status: "UNPAID",
       method: "QRIS",
-      label: `MENUNGGU BAYAR QRIS • ${formattedUpper}`,
+      label: `MENUNGGU PEMBAYARAN QRIS • ${formattedUpper}`,
       shortLabel: "BELUM BAYAR",
       methodLabel,
       methodShortLabel,
@@ -150,7 +122,7 @@ export function getPaymentStatusMeta(
   return {
     status: "UNPAID",
     method: "ONSITE",
-    label: `BAYAR LANGSUNG HARI-H • ${formattedUpper}`,
+    label: `BAYAR LANGSUNG DI TEMPAT • ${formattedUpper}`,
     shortLabel: "BELUM BAYAR",
     methodLabel,
     methodShortLabel,

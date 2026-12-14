@@ -242,6 +242,8 @@ export default async function TicketPage({
       <TicketPaymentSlot
         ticketCode={participant.ticketCode}
         fullName={participant.fullName}
+        generation={participant.generation}
+        division={participant.division}
         paymentStatus={participant.paymentStatus}
         paymentMethod={participant.paymentMethod}
         qrisImageUrl={qrisImageUrl}

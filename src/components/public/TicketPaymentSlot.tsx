@@ -1,16 +1,13 @@
 "use client";
 
-import React, { useState } from "react";
+import React from "react";
 import {
-  Landmark,
   QrCode,
   Banknote,
   CheckCircle2,
-  Copy,
-  Check,
+  Download,
   MessageCircle,
 } from "lucide-react";
-import { toast } from "@/components/ui/Toast";
 import {
   EVENT_HTM_AMOUNT,
   PAYMENT_CONFIG,
@@ -21,6 +18,8 @@ import {
 export interface TicketPaymentSlotProps {
   ticketCode: string;
   fullName: string;
+  generation?: string;
+  division?: string;
   paymentStatus: string;
   paymentMethod: string;
   qrisImageUrl?: string | null;
@@ -29,30 +28,21 @@ export interface TicketPaymentSlotProps {
 
 /**
  * Panel Panduan Pembayaran HTM di halaman E-Ticket.
- * Menampilkan konfirmasi lunas jika PAID, atau instruksi sesuai metode (TRANSFER, QRIS, ONSITE) jika UNPAID.
+ * Menampilkan konfirmasi lunas jika PAID, atau instruksi sesuai metode (QRIS, ONSITE) jika UNPAID.
  */
 export function TicketPaymentSlot({
   ticketCode,
   fullName,
+  generation,
+  division,
   paymentStatus,
   paymentMethod,
   qrisImageUrl = null,
   amount = EVENT_HTM_AMOUNT,
 }: TicketPaymentSlotProps) {
-  const [copied, setCopied] = useState(false);
   const method = normalizePaymentMethod(paymentMethod);
   const formattedAmount = formatRupiah(amount);
-
-  const handleCopyAccount = async () => {
-    try {
-      await navigator.clipboard.writeText(PAYMENT_CONFIG.bankAccountNumber);
-      setCopied(true);
-      toast.success("Nomor rekening berhasil disalin!");
-      setTimeout(() => setCopied(false), 2000);
-    } catch {
-      toast.error("Gagal menyalin nomor rekening.");
-    }
-  };
+  const formattedUpper = formattedAmount.toUpperCase();
 
   if (paymentStatus === "PAID") {
     return (
@@ -60,7 +50,7 @@ export function TicketPaymentSlot({
         <CheckCircle2 className="h-5 w-5 text-emerald-400 shrink-0" />
         <div className="min-w-0 flex-1">
           <p className="font-condensed font-bold uppercase text-sm text-emerald-300 tracking-wide">
-            PEMBAYARAN HTM TERKONFIRMASI LUNAS ({formattedAmount})
+            HTM LUNAS • {formattedUpper}
           </p>
           <p className="font-sans text-xs text-ink-muted">
             Tiket {ticketCode} sudah lunas dan siap dipindai di meja registrasi Ruang Pringgodani.
@@ -70,111 +60,28 @@ export function TicketPaymentSlot({
     );
   }
 
-  if (method === "TRANSFER") {
-    const waText = encodeURIComponent(
-      `Halo Panitia Mubes Saba ExploIT 2026,\nSaya ingin mengirimkan bukti transfer HTM (${formattedAmount}) untuk:\n• Nama: ${fullName}\n• Kode Tiket: ${ticketCode}\n\nBerikut bukti transfer saya:`
-    );
-    const waHref = `https://wa.me/${PAYMENT_CONFIG.confirmationWhatsapp}?text=${waText}`;
-
-    return (
-      <div className="border border-amber-500/40 bg-[#14202C] p-5 valo-chamfer-sm space-y-4">
-        <div className="flex items-center justify-between gap-2">
-          <div className="flex items-center gap-2 min-w-0">
-            <Landmark className="h-5 w-5 text-amber-400 shrink-0" />
-            <h3 className="font-condensed font-bold uppercase text-sm sm:text-base text-white tracking-wider truncate">
-              PANDUAN TRANSFER BANK • {formattedAmount}
-            </h3>
-          </div>
-          <span className="font-mono text-[10px] font-bold text-amber-300 border border-amber-500/40 px-2 py-0.5 whitespace-nowrap shrink-0">
-            {ticketCode}
-          </span>
-        </div>
-
-        <div className="bg-[#0F1923] border border-edge p-4 space-y-3">
-          <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
-            <span className="text-ink-muted font-sans">Bank Tujuan</span>
-            <span className="font-condensed font-bold uppercase text-white tracking-wide">
-              {PAYMENT_CONFIG.bankName}
-            </span>
-          </div>
-
-          <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
-            <span className="text-ink-muted font-sans">Atas Nama</span>
-            <span className="font-sans font-semibold text-white">
-              {PAYMENT_CONFIG.bankAccountHolder}
-            </span>
-          </div>
-
-          <div className="pt-2 border-t border-edge/70 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-            <div className="min-w-0">
-              <span className="block font-mono text-[10px] uppercase tracking-wider text-ink-subtle">
-                NOMOR REKENING
-              </span>
-              <span className="font-mono font-bold text-xl sm:text-2xl text-white tracking-wider tabular-nums select-all">
-                {PAYMENT_CONFIG.bankAccountNumber}
-              </span>
-            </div>
-
-            <button
-              type="button"
-              onClick={handleCopyAccount}
-              className="min-h-[44px] px-4 py-2 bg-[#1A2836] hover:bg-[#223446] border border-edge-strong text-white font-mono text-xs font-bold uppercase tracking-wider inline-flex items-center justify-center gap-2 transition-colors cursor-pointer whitespace-nowrap shrink-0"
-            >
-              {copied ? (
-                <>
-                  <Check className="h-4 w-4 text-emerald-400 shrink-0" />
-                  <span className="text-emerald-300">Tersalin!</span>
-                </>
-              ) : (
-                <>
-                  <Copy className="h-4 w-4 text-[#00E5FF] shrink-0" />
-                  <span>Salin Nomor Rekening</span>
-                </>
-              )}
-            </button>
-          </div>
-        </div>
-
-        <p className="font-sans text-xs text-ink-muted leading-relaxed">
-          Tuliskan kode tiket{" "}
-          <strong className="font-mono text-white">{ticketCode}</strong> pada
-          catatan transfer, lalu kirimkan bukti transfer ke WhatsApp bendahara panitia.
-        </p>
-
-        <a
-          href={waHref}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="min-h-[44px] w-full px-4 py-2.5 bg-[#FF4655] hover:bg-[#e03543] text-white font-condensed font-bold text-sm uppercase tracking-wider flex items-center justify-center gap-2 transition-colors"
-        >
-          <MessageCircle className="h-4 w-4 shrink-0" />
-          <span>Kirim Bukti Transfer ke WA Panitia</span>
-        </a>
-      </div>
-    );
-  }
-
   if (method === "QRIS") {
+    const identityLine = [generation, division].filter(Boolean).join(" • ") || "-";
     const waText = encodeURIComponent(
-      `Halo Panitia Mubes Saba ExploIT 2026,\nSaya ingin mengirimkan bukti pembayaran QRIS HTM (${formattedAmount}) untuk:\n• Nama: ${fullName}\n• Kode Tiket: ${ticketCode}\n\nBerikut bukti pembayaran QRIS saya:`
+      `Halo Panitia Mubes Saba ExploIT 2026,\nKonfirmasi pembayaran HTM QRIS ${formattedAmount}:\n• Nama Peserta: ${fullName}\n• Angkatan/Divisi: ${identityLine}\n• Kode Tiket: ${ticketCode}\n\nBerikut saya lampirkan bukti pembayarannya:`
     );
     const waHref = `https://wa.me/${PAYMENT_CONFIG.confirmationWhatsapp}?text=${waText}`;
 
     return (
       <div className="border border-amber-500/40 bg-[#14202C] p-5 valo-chamfer-sm space-y-4">
-        <div className="flex items-center justify-between gap-2">
+        <div className="flex flex-wrap items-center justify-between gap-2">
           <div className="flex items-center gap-2 min-w-0">
             <QrCode className="h-5 w-5 text-amber-400 shrink-0" />
-            <h3 className="font-condensed font-bold uppercase text-sm sm:text-base text-white tracking-wider truncate">
-              PEMBAYARAN QRIS • {formattedAmount}
-            </h3>
+            <span className="px-2.5 py-1 bg-amber-500/15 text-amber-300 border border-amber-500/35 font-mono text-[10px] sm:text-xs font-bold uppercase tracking-wider whitespace-nowrap truncate">
+              MENUNGGU PEMBAYARAN QRIS • {formattedUpper}
+            </span>
           </div>
           <span className="font-mono text-[10px] font-bold text-amber-300 border border-amber-500/40 px-2 py-0.5 whitespace-nowrap shrink-0">
             {ticketCode}
           </span>
         </div>
 
-        <div className="flex flex-col items-center justify-center bg-[#0F1923] border border-edge p-4">
+        <div className="flex flex-col items-center justify-center bg-[#0F1923] border border-edge p-4 space-y-3">
           {qrisImageUrl ? (
             <div className="bg-white p-3 w-fit">
               {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -188,14 +95,26 @@ export function TicketPaymentSlot({
             <div className="w-full max-w-xs py-10 px-4 border border-dashed border-edge-strong text-center space-y-2">
               <QrCode className="h-8 w-8 text-ink-subtle mx-auto" />
               <p className="font-sans text-xs text-ink-muted">
-                Gambar QRIS sedang disiapkan panitia
+                Kode QRIS panitia sedang dimuat
               </p>
             </div>
           )}
-          <p className="font-mono text-[11px] text-ink-subtle mt-3 text-center">
+
+          <p className="font-mono text-[11px] text-ink-subtle text-center">
             NOMINAL: <strong className="text-white">{formattedAmount}</strong> • KODE TIKET:{" "}
             <strong className="text-white">{ticketCode}</strong>
           </p>
+
+          {qrisImageUrl && (
+            <a
+              href={qrisImageUrl}
+              download="QRIS-Mubes-Saba-ExploIT-2026"
+              className="min-h-[44px] px-4 py-2 bg-[#14202C] hover:bg-[#1C2C3C] border border-edge-strong text-white font-mono text-xs font-bold uppercase tracking-wider inline-flex items-center justify-center gap-2 transition-colors whitespace-nowrap"
+            >
+              <Download className="h-4 w-4 text-[#00E5FF] shrink-0" />
+              <span>Unduh Gambar QRIS</span>
+            </a>
+          )}
         </div>
 
         <a
@@ -205,7 +124,7 @@ export function TicketPaymentSlot({
           className="min-h-[44px] w-full px-4 py-2.5 bg-[#FF4655] hover:bg-[#e03543] text-white font-condensed font-bold text-sm uppercase tracking-wider flex items-center justify-center gap-2 transition-colors"
         >
           <MessageCircle className="h-4 w-4 shrink-0" />
-          <span>Kirim Bukti QRIS ke WA Panitia</span>
+          <span>Kirim Bukti Pembayaran ke WA Panitia</span>
         </a>
       </div>
     );
@@ -214,12 +133,12 @@ export function TicketPaymentSlot({
   return (
     <div className="border border-[#00E5FF]/40 bg-[#14202C] p-4 valo-chamfer-sm flex items-start gap-3">
       <Banknote className="h-5 w-5 text-[#00E5FF] shrink-0 mt-0.5" />
-      <div className="min-w-0 flex-1">
-        <h3 className="font-condensed font-bold uppercase text-sm text-[#00E5FF] tracking-wider">
-          BAYAR LANGSUNG HARI-H • {formattedAmount}
-        </h3>
-        <p className="font-sans text-xs text-ink-muted leading-relaxed mt-0.5">
-          Siapkan uang tunai pas <strong className="text-white">{formattedAmount}</strong> saat melakukan scan QR E-Ticket di meja registrasi Ruang Pringgodani pada Senin, 28 Desember 2026.
+      <div className="min-w-0 flex-1 space-y-1.5">
+        <span className="inline-block px-2.5 py-0.5 bg-[#00E5FF]/15 text-[#00E5FF] border border-[#00E5FF]/40 font-mono text-[10px] sm:text-xs font-bold uppercase tracking-wider">
+          BAYAR LANGSUNG DI TEMPAT • {formattedUpper}
+        </span>
+        <p className="font-sans text-xs text-ink-muted leading-relaxed">
+          Siapkan uang tunai pas <strong className="text-white">{formattedAmount}</strong> saat registrasi ulang di Ruang Pringgodani pada Senin, 28 Desember 2026.
         </p>
       </div>
     </div>

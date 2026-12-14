@@ -46,11 +46,9 @@ export function composeTicketWhatsappMessage(
 
   const paymentMethod = normalizePaymentMethod(participant.paymentMethod);
   const htmLine =
-    paymentMethod === "TRANSFER"
-      ? "• *HTM:* Radiant Pass (Rp 20.000 — Transfer Bank, cek nomor rekening di link E-Ticket)"
-      : paymentMethod === "QRIS"
-        ? "• *HTM:* Radiant Pass (Rp 20.000 — QRIS, cek kode QR di link E-Ticket)"
-        : "• *HTM:* Radiant Pass (Rp 20.000 — bayar tunai langsung saat Hari-H)";
+    paymentMethod === "QRIS"
+      ? "• *HTM:* Radiant Pass (Rp 20.000 — QRIS, cek kode QR & kirim bukti di link E-Ticket)"
+      : "• *HTM:* Radiant Pass (Rp 20.000 — bayar tunai langsung di tempat)";
 
   return (
     `*KONFIRMASI KEHADIRAN • MUBES SABA EXPLOIT 2026*\n` +

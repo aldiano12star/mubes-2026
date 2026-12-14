@@ -19,7 +19,6 @@ import {
   Ticket,
   ChevronDown,
   Check,
-  Landmark,
   QrCode,
   Banknote,
 } from "lucide-react";
@@ -722,21 +721,15 @@ export function RsvpForm({
                 >
                   {[
                     {
-                      value: "TRANSFER" as const,
-                      title: "Transfer Bank",
-                      desc: "Transfer Rp 20.000 ke rekening panitia (nomor rekening & tombol salin tampil setelah daftar).",
-                      Icon: Landmark,
-                    },
-                    {
                       value: "QRIS" as const,
-                      title: "QRIS",
-                      desc: "Scan kode QRIS panitia Rp 20.000 lewat m-banking atau e-wallet mana saja.",
+                      title: "Bayar via QRIS (Rp 20.000)",
+                      desc: "Bayar praktis sekarang dengan scan kode QRIS panitia lewat m-banking atau e-wallet mana saja.",
                       Icon: QrCode,
                     },
                     {
                       value: "ONSITE" as const,
-                      title: "Bayar Langsung Hari-H",
-                      desc: "Bayar tunai Rp 20.000 saat registrasi ulang di Ruang Pringgodani.",
+                      title: "Bayar Langsung di Tempat (Rp 20.000)",
+                      desc: "Bayar tunai saat registrasi ulang di lokasi acara.",
                       Icon: Banknote,
                     },
                   ].map(({ value, title, desc, Icon }) => {

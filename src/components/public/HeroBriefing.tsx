@@ -192,18 +192,7 @@ export function HeroBriefing({
         </AnimatePresence>
       </div>
 
-      {/* ── LAYER 2: GIANT WATERMARK EDITORIAL TYPOGRAPHY ── */}
-      <motion.div
-        style={{ x: bgTextX, y: bgTextY }}
-        aria-hidden="true"
-        className="absolute inset-0 pointer-events-none select-none flex items-center justify-end overflow-hidden pr-4 lg:pr-12"
-      >
-        <span className="font-display font-black text-[18vw] leading-none tracking-tighter text-white/[0.035] uppercase select-none whitespace-nowrap">
-          {currentAgent.name}
-        </span>
-      </motion.div>
-
-      {/* ── LAYER 3: RED GEOMETRIC PILLAR / SLANTED ACCENT ── */}
+      {/* ── LAYER 2: RED GEOMETRIC PILLAR / SLANTED ACCENT ── */}
       <motion.div
         style={{ x: pillarX }}
         aria-hidden="true"
@@ -335,6 +324,17 @@ export function HeroBriefing({
           <div className="lg:col-span-5 relative flex flex-col items-center">
             {/* Full Agent Character Portrait with Parallax & Free-bleed Stance */}
             <div className="relative w-full h-[380px] sm:h-[480px] lg:h-[520px] flex items-center justify-center overflow-hidden">
+              {/* Watermark Nama Agent (z-0, tepat di belakang dada/tubuh karakter) */}
+              <motion.div
+                style={{ x: bgTextX, y: bgTextY }}
+                aria-hidden="true"
+                className="pointer-events-none select-none absolute inset-x-0 top-[28%] sm:top-[32%] lg:top-1/2 -translate-y-1/2 z-0 flex items-center justify-center overflow-hidden"
+              >
+                <span className="font-display font-black text-[22vw] sm:text-[16vw] lg:text-[170px] leading-none tracking-tighter text-white/[0.045] uppercase select-none whitespace-nowrap">
+                  {currentAgent.name}
+                </span>
+              </motion.div>
+
               {/* Holographic Scan-Line Sweep saat berganti Agent */}
               {scanKey > 0 && !shouldReduceMotion && (
                 <motion.div
@@ -364,7 +364,7 @@ export function HeroBriefing({
                   animate={{ opacity: 1, x: 0, scale: 1 }}
                   exit={{ opacity: 0, x: -30, scale: 1.05 }}
                   transition={{ duration: 0.35, ease: [0.16, 1, 0.3, 1] }}
-                  className="relative w-full h-full flex items-center justify-center"
+                  className="relative z-10 w-full h-full flex items-center justify-center"
                 >
                   {!agentImgError ? (
                     <Image
